@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FIXPRO — Admin Dashboard</title>
+<style>
+  :root{
+    --navy:#173a5c; --navy-dark:#0f2c47; --blue:#1e4a73;
+    --grey:#6b7a8d; --light:#f4f6f8; --line:#e2e8ee;
+    --text:#3d4a58; --white:#fff; --radius:6px;
+    --amber:#fdf3e3; --amber-t:#9a6a10;
+    --green:#e6f4ea; --green-t:#1d7a3e;
+    --red:#fdeaea; --red-t:#b3352b;
+    --teal:#e6f4f4; --teal-t:#0f766e;
+    --slate:#eef2f5; --slate-t:#52637a;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:var(--text);background:var(--light);line-height:1.5;}
+  a{text-decoration:none;color:inherit;}
+  button{font-family:inherit;cursor:pointer;}
+
+  .layout{display:grid;grid-template-columns:240px 1fr;min-height:100vh;}
+  aside{background:var(--navy-dark);color:#cdd9e4;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;}
+  .side-logo{display:flex;align-items:center;gap:10px;padding:22px 24px;color:#fff;font-weight:800;font-size:20px;letter-spacing:1px;border-bottom:1px solid rgba(255,255,255,.12);}
+  .side-logo svg{width:30px;height:30px;flex:none;}
+  .admin-tag{font-size:10px;font-weight:700;letter-spacing:1.5px;color:#8fb8dd;border:1px solid #2c587f;border-radius:4px;padding:2px 7px;margin-left:4px;}
+  .side-nav{padding:18px 12px;display:grid;gap:4px;}
+  .side-nav button{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;color:#cdd9e4;text-align:left;padding:11px 14px;border-radius:6px;font-size:14px;font-weight:600;transition:.15s;}
+  .side-nav button:hover{background:rgba(255,255,255,.07);color:#fff;}
+  .side-nav button.active{background:var(--blue);color:#fff;}
+  .side-nav .ico{width:20px;text-align:center;}
+  .side-foot{margin-top:auto;padding:18px 24px;font-size:12px;color:#7d93a8;border-top:1px solid rgba(255,255,255,.12);}
+  main{padding:28px 34px 60px;min-width:0;}
+  .topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:26px;gap:14px;flex-wrap:wrap;}
+  .topbar h1{color:var(--navy);font-size:26px;font-weight:800;}
+  .crumb{font-size:13px;color:var(--grey);margin-top:2px;}
+  .admin-chip{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:30px;padding:6px 16px 6px 6px;}
+  .admin-chip .avatar{width:34px;height:34px;border-radius:50%;background:var(--navy);color:#fff;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;}
+  .admin-chip .n{font-size:13px;font-weight:700;color:#22303d;}
+  .admin-chip .r{font-size:11px;color:var(--grey);}
+
+  .section{display:none;}
+  .section.show{display:block;animation:fade .2s;}
+  @keyframes fade{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+
+  .card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:22px;}
+  .card h3{color:#22303d;font-size:16px;margin-bottom:16px;}
+  table{width:100%;border-collapse:collapse;font-size:14px;}
+  th{text-align:left;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--grey);padding:10px 12px;border-bottom:2px solid var(--line);white-space:nowrap;user-select:none;}
+  th.sortable{cursor:pointer;}
+  th.sortable:hover{color:var(--navy);}
+  th.sortable::after{content:' \2195';opacity:.4;font-size:11px;}
+  th.sortable.asc::after{content:' \2191';opacity:1;color:var(--navy);}
+  th.sortable.desc::after{content:' \2193';opacity:1;color:var(--navy);}
+  td{padding:13px 12px;border-bottom:1px solid var(--line);vertical-align:middle;}
+  tr:last-child td{border-bottom:0;}
+  tbody tr:hover{background:#f8fafc;}
+  .cell-id{font-weight:700;color:var(--navy);font-size:13px;}
+  .nowrap{white-space:nowrap;}
+  .empty-row td{text-align:center;color:var(--grey);padding:26px;font-size:14px;}
+
+  .badge{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;padding:5px 12px;border-radius:30px;white-space:nowrap;}
+  .badge .dot{width:7px;height:7px;border-radius:50%;}
+  .badge.review{background:var(--amber);color:var(--amber-t);} .badge.review .dot{background:#e0a52e;}
+  .badge.processing{background:#e7f0f8;color:var(--navy);} .badge.processing .dot{background:var(--blue);}
+  .badge.finished{background:var(--green);color:var(--green-t);} .badge.finished .dot{background:#2ea35a;}
+  .badge.resolved{background:var(--green);color:var(--green-t);} .badge.resolved .dot{background:#2ea35a;}
+  .badge.canceled{background:var(--red);color:var(--red-t);} .badge.canceled .dot{background:#d0554a;}
+  .badge.approved{background:var(--teal);color:var(--teal-t);} .badge.approved .dot{background:#14b8a6;}
+  .badge.active{background:var(--green);color:var(--green-t);} .badge.active .dot{background:#2ea35a;animation:pulse 1.4s infinite;}
+  .badge.pending{background:var(--slate);color:var(--slate-t);} .badge.pending .dot{background:#8aa0b8;}
+  .badge.new{background:var(--teal);color:var(--teal-t);} .badge.new .dot{background:#14b8a6;}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.35;}}
+
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-bottom:22px;}
+  .kpi{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px;}
+  .k-lbl{font-size:12px;color:var(--grey);font-weight:700;letter-spacing:.6px;text-transform:uppercase;}
+  .k-num{font-size:34px;font-weight:800;color:var(--navy);line-height:1.15;}
+  .k-delta{font-size:12px;font-weight:700;}
+  .k-delta.up{color:var(--green-t);} .k-delta.down{color:var(--red-t);}
+
+  .chart-wrap{display:grid;grid-template-columns:1.6fr 1fr;gap:18px;margin-bottom:22px;}
+  .bars{display:flex;align-items:flex-end;gap:14px;height:220px;padding-top:10px;}
+  .bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;height:100%;justify-content:flex-end;}
+  .bar{width:70%;max-width:44px;background:linear-gradient(180deg,var(--blue),var(--navy));border-radius:4px 4px 0 0;position:relative;transition:filter .15s;}
+  .bar:hover{filter:brightness(1.15);}
+  .bar .v{position:absolute;top:-22px;left:50%;transform:translateX(-50%);font-size:12px;font-weight:700;color:var(--navy);}
+  .bar-lbl{font-size:12px;color:var(--grey);}
+  .donut-row{display:flex;align-items:center;gap:12px;margin-bottom:12px;font-size:13px;}
+  .donut-row .dot{width:10px;height:10px;border-radius:50%;flex:none;}
+  .donut-row b{margin-left:auto;color:#22303d;}
+
+  .toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin-bottom:16px;}
+  .field{display:grid;gap:5px;}
+  .field>label{font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--grey);}
+  .field select,.field input[type="date"],.field input[type="text"],.field textarea{
+    border:1px solid #cfd8e0;border-radius:4px;padding:9px 11px;font-size:13px;font-family:inherit;color:var(--text);background:#fbfcfd;min-width:150px;
+  }
+  .field textarea{min-width:100%;min-height:70px;resize:vertical;}
+  .field select:focus,.field input:focus,.field textarea:focus{outline:2px solid var(--navy);}
+  .btn{display:inline-block;background:var(--navy);color:#fff;border:1px solid transparent;padding:10px 22px;border-radius:var(--radius);font-weight:700;font-size:13px;transition:.15s;}
+  .btn:hover{background:var(--blue);}
+  .btn.sm{padding:7px 14px;font-size:12px;}
+  .btn.ghost{background:transparent;border-color:var(--navy);color:var(--navy);}
+  .btn.ghost:hover{background:var(--navy);color:#fff;}
+  .btn.danger{background:transparent;border-color:var(--red-t);color:var(--red-t);}
+  .btn.danger:hover{background:var(--red-t);color:#fff;}
+  .btn.green{background:var(--green-t);}
+  .btn.green:hover{background:#27a34b;}
+
+  .ad-card{margin-bottom:16px;}
+  .ad-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px;}
+  .who{display:flex;align-items:center;gap:12px;}
+  .who .avatar{width:40px;height:40px;border-radius:50%;background:var(--navy);color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;flex:none;}
+  .who .name{font-weight:800;color:#22303d;}
+  .who .contact{font-size:12px;color:var(--grey);}
+  .ad-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:14px;}
+  .ad-desc{grid-column:1/-1;font-size:13px;color:var(--text);background:var(--light);border-radius:4px;padding:12px 14px;border:1px solid var(--line);}
+  .ad-desc b{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--grey);display:block;margin-bottom:4px;}
+
+  .content-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;}
+  .media-slot .ms-lbl{font-size:12px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--grey);display:block;margin-bottom:8px;}
+  .media-box{border:2px dashed #b8c5d2;border-radius:6px;background:#fbfcfd;height:140px;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;cursor:pointer;transition:.15s;}
+  .media-box:hover{border-color:var(--navy);}
+  .media-box img{width:100%;height:100%;object-fit:cover;}
+  .media-box video{width:100%;height:100%;object-fit:cover;}
+  .media-box .ph{text-align:center;color:var(--grey);font-size:13px;padding:10px;}
+  .media-box .ph .big{font-size:30px;display:block;margin-bottom:6px;}
+  .media-box .chg{position:absolute;inset:auto 0 0 0;background:rgba(15,44,71,.85);color:#fff;font-size:12px;font-weight:700;text-align:center;padding:7px;display:none;}
+  .media-box.has-media .chg{display:block;}
+  .upload-row{display:flex;gap:10px;margin-top:10px;align-items:center;}
+  .upload-row input[type="file"]{display:none;}
+  .fname{font-size:12px;color:var(--grey);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:160px;}
+  .banner-preview{margin-top:18px;background:linear-gradient(90deg,#1a3a5b,#2b5a86);border:2px solid #c9a24b;color:#fff;padding:22px 26px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;border-radius:4px;}
+  .banner-preview h4{color:#f3d488;text-transform:uppercase;letter-spacing:1px;font-size:14px;}
+  .reserve{background:#e0a52e;color:#1a2430;border:0;padding:8px 20px;font-weight:800;border-radius:4px;font-size:12px;}
+
+  .rev-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;}
+  .rev-card{display:flex;flex-direction:column;gap:10px;}
+  .rev-top{display:flex;align-items:center;gap:10px;}
+  .rev-top .avatar{width:36px;height:36px;border-radius:50%;background:var(--blue);color:#fff;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;flex:none;}
+  .rev-top .name{font-weight:700;font-size:13px;color:#22303d;}
+  .rev-top .svc{font-size:11px;color:var(--grey);}
+  .stars{color:#e8a020;letter-spacing:2px;font-size:14px;}
+  .rev-card p{font-size:13px;flex:1;}
+  .feature-btn{border:1px solid var(--navy);background:transparent;color:var(--navy);border-radius:30px;padding:7px 18px;font-size:12px;font-weight:800;letter-spacing:.5px;transition:.15s;align-self:flex-start;}
+  .feature-btn:hover{background:var(--navy);color:#fff;}
+  .feature-btn.featured{background:var(--navy);color:#fff;}
+
+  .rep-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px;}
+  .rep-list{list-style:none;display:grid;gap:12px;}
+  .rep-list li{display:flex;align-items:center;gap:12px;font-size:13px;}
+  .rep-list .lbl{width:140px;flex:none;color:var(--text);}
+  .rep-list .track{flex:1;height:10px;background:var(--light);border-radius:10px;overflow:hidden;}
+  .rep-list .fill{height:100%;background:var(--blue);border-radius:10px;display:block;}
+  .rep-list b{width:40px;text-align:right;color:#22303d;}
+
+  /* ---------- Complaints & services ---------- */
+  .split{display:grid;grid-template-columns:1fr 1.5fr;gap:18px;align-items:start;}
+  .complaint-card{border:1px solid var(--line);border-radius:8px;padding:18px 20px;margin-bottom:14px;background:#fff;}
+  .complaint-card .c-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px;}
+  .complaint-card h4{color:#22303d;font-size:15px;}
+  .complaint-card p{font-size:13px;}
+  .complaint-card .c-meta{font-size:12px;color:var(--grey);margin-top:4px;}
+  .complaint-card .c-photos{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;}
+  .complaint-card .c-photos img{width:64px;height:64px;object-fit:cover;border-radius:6px;border:1px solid var(--line);cursor:pointer;}
+  .svc-item{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:6px;padding:12px 16px;margin-bottom:10px;background:#fff;}
+  .svc-item .avatar{width:38px;height:38px;border-radius:8px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;flex:none;}
+  .svc-item .avatar svg{width:20px;height:20px;}
+  .svc-item .name{font-weight:800;color:#22303d;font-size:14px;}
+  .svc-item .desc{font-size:12px;color:var(--grey);}
+  .svc-item .del{margin-left:auto;}
+
+  /* ---------- Lightbox ---------- */
+  .lightbox{position:fixed;inset:0;background:rgba(15,44,71,.9);display:none;align-items:center;justify-content:center;z-index:300;padding:24px;}
+  .lightbox.show{display:flex;}
+  .lightbox img{max-width:92%;max-height:88vh;border-radius:8px;}
+  .lightbox .close{position:absolute;top:20px;right:28px;background:none;border:0;color:#fff;font-size:34px;}
+
+  @media(max-width:1100px){
+    .kpis{grid-template-columns:repeat(2,1fr);}
+    .chart-wrap,.rep-grid,.rev-grid,.content-grid,.split{grid-template-columns:1fr;}
+    .ad-grid{grid-template-columns:repeat(2,1fr);}
+  }
+  @media(max-width:800px){
+    .layout{grid-template-columns:1fr;}
+    aside{position:static;height:auto;flex-direction:row;align-items:center;overflow-x:auto;}
+    .side-logo{border-bottom:0;padding:14px 16px;}
+    .side-nav{display:flex;padding:10px;}
+    .side-nav button{white-space:nowrap;width:auto;}
+    .side-foot{display:none;}
+    main{padding:20px 16px 50px;}
+    .kpis{grid-template-columns:1fr;}
+    .table-scroll{overflow-x:auto;}
+  }
+</style>
+</head>
+<body>
+
+<div class="layout">
+
+  <aside>
+    <div class="side-logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.1-2.1 2.7-2.5z"/></svg>
+      FIXPRO <span class="admin-tag">ADMIN</span>
+    </div>
+    <nav class="side-nav">
+      <button class="active" data-sec="overview"><span class="ico">&#128202;</span>Overview</button>
+      <button data-sec="requests"><span class="ico">&#128737;</span>Maintenance Requests</button>
+      <button data-sec="ads"><span class="ico">&#128226;</span>Ad Management</button>
+      <button data-sec="content"><span class="ico">&#128444;</span>Content &amp; Banners</button>
+      <button data-sec="reviews"><span class="ico">&#11088;</span>Featured Reviews</button>
+      <button data-sec="complaints"><span class="ico">&#128488;</span>Complaints <span class="badge new" id="complaint-badge" style="margin-left:auto"><span class="dot"></span><span id="complaint-n">0</span></span></button>
+      <button data-sec="services"><span class="ico">&#9965;</span>Services Manager</button>
+      <button data-sec="reports"><span class="ico">&#128462;</span>Reports</button>
+    </nav>
+    <div class="side-foot">&copy; 2026 FIXPRO Admin<br><a href="index.html" style="color:#8fb8dd">&#8592; View website</a></div>
+  </aside>
+
+  <main>
+    <div class="topbar">
+      <div>
+        <h1 id="page-title">Overview</h1>
+        <div class="crumb" id="page-crumb">Performance snapshot &amp; key metrics</div>
+      </div>
+      <div class="admin-chip">
+        <div><div class="n">Admin User</div><div class="r">Super Administrator</div></div>
+        <div class="avatar">AU</div>
+      </div>
+    </div>
+
+    <!-- ======== OVERVIEW ======== -->
+    <div class="section show" id="sec-overview">
+      <div class="kpis">
+        <div class="kpi"><div class="k-lbl">Total Requests</div><div class="k-num">248</div><div class="k-delta up">&#9650; 12% vs Sep</div></div>
+        <div class="kpi"><div class="k-lbl">Active Ads</div><div class="k-num">6</div><div class="k-delta up">&#9650; 2 new this week</div></div>
+        <div class="kpi"><div class="k-lbl">Monthly Revenue</div><div class="k-num">$4,820</div><div class="k-delta up">&#9650; 8.4%</div></div>
+        <div class="kpi"><div class="k-lbl">Completion Rate</div><div class="k-num">92%</div><div class="k-delta down">&#9660; 1% vs last month</div></div>
+      </div>
+      <div class="chart-wrap">
+        <div class="card">
+          <h3>Requests per Month</h3>
+          <div class="bars">
+            <div class="bar-col"><div class="bar" style="height:42%"><span class="v">26</span></div><div class="bar-lbl">May</div></div>
+            <div class="bar-col"><div class="bar" style="height:55%"><span class="v">34</span></div><div class="bar-lbl">Jun</div></div>
+            <div class="bar-col"><div class="bar" style="height:48%"><span class="v">30</span></div><div class="bar-lbl">Jul</div></div>
+            <div class="bar-col"><div class="bar" style="height:65%"><span class="v">40</span></div><div class="bar-lbl">Aug</div></div>
+            <div class="bar-col"><div class="bar" style="height:78%"><span class="v">48</span></div><div class="bar-lbl">Sep</div></div>
+            <div class="bar-col"><div class="bar" style="height:70%"><span class="v">43</span></div><div class="bar-lbl">Oct</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Request Status Distribution</h3>
+          <div class="donut-row"><span class="dot" style="background:#2ea35a"></span>Finished<b>148</b></div>
+          <div class="donut-row"><span class="dot" style="background:#1e4a73"></span>Processing<b>62</b></div>
+          <div class="donut-row"><span class="dot" style="background:#e0a52e"></span>Under Review<b>28</b></div>
+          <div class="donut-row"><span class="dot" style="background:#d0554a"></span>Canceled<b>10</b></div>
+          <div style="margin-top:16px;border-top:1px solid var(--line);padding-top:14px;font-size:13px;color:var(--grey)">
+            Most requested: <b style="color:var(--navy)">Plumbing (34%)</b><br>
+            Open complaints: <b style="color:var(--red-t)" id="kpi-complaints">0</b><br>
+            New reviews awaiting review: <b style="color:var(--teal-t)" id="kpi-reviews">0</b>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Recent Activity</h3>
+        <table><tbody id="activity-body"></tbody></table>
+      </div>
+    </div>
+
+    <!-- ======== MAINTENANCE REQUESTS ======== -->
+    <div class="section" id="sec-requests">
+      <div class="toolbar">
+        <div class="field"><label>Status</label>
+          <select id="f-status">
+            <option value="">All Statuses</option>
+            <option>Under Review</option><option>Processing</option><option>Finished</option><option>Canceled</option>
+          </select>
+        </div>
+        <div class="field"><label>From Date</label><input type="date" id="f-from"></div>
+        <div class="field"><label>To Date</label><input type="date" id="f-to"></div>
+        <div class="field"><label>Search</label><input type="text" id="f-search" placeholder="Client, service, ID..."></div>
+        <button class="btn ghost" onclick="resetReqFilters()">Reset</button>
+      </div>
+      <div class="card table-scroll">
+        <table class="sortable" id="req-table">
+          <thead><tr>
+            <th class="sortable" data-type="text">ID</th>
+            <th class="sortable" data-type="text">Client</th>
+            <th class="sortable" data-type="text">Service</th>
+            <th class="sortable" data-type="date">Request Date</th>
+            <th class="sortable" data-type="text">Status</th>
+            <th>Actions</th>
+          </tr></thead>
+          <tbody id="req-tbody"></tbody>
+        </table>
+        <div id="req-empty" style="display:none;text-align:center;padding:30px;color:var(--grey);font-size:14px;">No requests match your filters.</div>
+      </div>
+    </div>
+
+    <!-- ======== AD MANAGEMENT ======== -->
+    <div class="section" id="sec-ads">
+      <div class="toolbar">
+        <div class="field"><label>State</label>
+          <select id="f-ad-status">
+            <option value="">All States</option>
+            <option>Pending</option><option>Approved</option><option>Active</option><option>Finished</option><option>Canceled</option>
+          </select>
+        </div>
+        <button class="btn ghost" onclick="document.getElementById('f-ad-status').value='';filterAds()">Reset</button>
+        <span style="margin-left:auto;font-size:13px;color:var(--grey)" id="ad-count"></span>
+      </div>
+      <div id="ad-list"></div>
+    </div>
+
+    <!-- ======== CONTENT & BANNERS ======== -->
+    <div class="section" id="sec-content">
+      <div class="card" style="margin-bottom:18px">
+        <h3>Homepage Hero Slideshow</h3>
+        <div class="content-grid" id="hero-slots"></div>
+      </div>
+      <div class="card" style="margin-bottom:18px">
+        <h3>Previous Work Gallery</h3>
+        <div class="content-grid">
+          <div class="media-slot">
+            <label class="ms-lbl">Gallery — Pipes (Before)</label>
+            <div class="media-box has-media" onclick="this.parentElement.querySelector('input').click()">
+              <img src="https://images.unsplash.com/photo-1585704032915-c3400ca199e7?auto=format&fit=crop&w=500&q=60" alt="">
+              <div class="chg">Change image</div>
+            </div>
+            <div class="upload-row"><button class="btn sm ghost" onclick="this.parentElement.querySelector('input').click()">Upload</button><span class="fname">pipes-before.jpg</span></div>
+            <input type="file" accept="image/*" hidden onchange="previewMedia(this)">
+          </div>
+          <div class="media-slot">
+            <label class="ms-lbl">Gallery — CCTV (After)</label>
+            <div class="media-box has-media" onclick="this.parentElement.querySelector('input').click()">
+              <img src="https://images.unsplash.com/photo-1557324232-b8917d3c3dcb?auto=format&fit=crop&w=500&q=60" alt="">
+              <div class="chg">Change image</div>
+            </div>
+            <div class="upload-row"><button class="btn sm ghost" onclick="this.parentElement.querySelector('input').click()">Upload</button><span class="fname">cctv-after.jpg</span></div>
+            <input type="file" accept="image/*" hidden onchange="previewMedia(this)">
+          </div>
+          <div class="media-slot">
+            <label class="ms-lbl">Gallery — Wiring (Before)</label>
+            <div class="media-box has-media" onclick="this.parentElement.querySelector('input').click()">
+              <img src="https://images.unsplash.com/photo-1621905252507-b35492cc74b4?auto=format&fit=crop&w=500&q=60" alt="">
+              <div class="chg">Change image</div>
+            </div>
+            <div class="upload-row"><button class="btn sm ghost" onclick="this.parentElement.querySelector('input').click()">Upload</button><span class="fname">wiring-before.jpg</span></div>
+            <input type="file" accept="image/*" hidden onchange="previewMedia(this)">
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Promo Banner</h3>
+        <div class="toolbar" style="margin-bottom:14px">
+          <div class="field" style="flex:1"><label>Banner Title</label><input type="text" value="Hardware Supplier" style="width:100%"></div>
+          <div class="field" style="flex:1"><label>Button Label</label><input type="text" value="Reserve Now" style="width:100%"></div>
+          <div class="field"><label>&nbsp;</label><button class="btn" onclick="alert('Banner updated!')">Update Banner</button></div>
+        </div>
+        <label class="ms-lbl" style="font-size:12px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--grey);display:block;margin-bottom:8px;">Live Preview</label>
+        <div class="banner-preview">
+          <div style="display:flex;align-items:center;gap:12px">
+            <span style="font-size:26px">&#128296;</span>
+            <div><h4>Hypohot Hardware Supplier</h4><div style="font-size:12px;opacity:.8">AD SPACE &mdash; Click to add your advertisement</div></div>
+          </div>
+          <h4 style="font-size:20px">Hardware Supplier</h4>
+          <button class="reserve">Reserve Now</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======== FEATURED REVIEWS ======== -->
+    <div class="section" id="sec-reviews">
+      <div class="toolbar">
+        <span style="font-size:13px;color:var(--grey)">Select which reviews appear on the homepage. <b id="feat-count" style="color:var(--navy)">2</b> featured.</span>
+        <button class="btn ghost" style="margin-left:auto" onclick="alert('Homepage updated!')">Publish to Homepage</button>
+      </div>
+      <div class="rev-grid" id="rev-list"></div>
+    </div>
+
+    <!-- ======== COMPLAINTS ======== -->
+    <div class="section" id="sec-complaints">
+      <div class="toolbar">
+        <span style="font-size:13px;color:var(--grey)" id="complaint-summary"></span>
+        <button class="btn ghost" style="margin-left:auto" onclick="clearResolved()">Clear Resolved</button>
+      </div>
+      <div id="complaint-list"></div>
+    </div>
+
+    <!-- ======== SERVICES MANAGER ======== -->
+    <div class="section" id="sec-services">
+      <div class="split">
+        <div class="card">
+          <h3>Add New Service</h3>
+          <div class="field"><label>Service Name</label><input type="text" id="ns-name" placeholder="e.g. Painting Services"></div>
+          <div class="field"><label>Short Description</label><textarea id="ns-desc" placeholder="Brief description shown on the services card..."></textarea></div>
+          <button class="btn" onclick="addService()">Add to Homepage</button>
+        </div>
+        <div class="card">
+          <h3>Services on Homepage</h3>
+          <div id="svc-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======== REPORTS ======== -->
+    <div class="section" id="sec-reports">
+      <div class="rep-grid">
+        <div class="card">
+          <h3>Requests by Service Type</h3>
+          <ul class="rep-list">
+            <li><span class="lbl">Plumbing</span><span class="track"><span class="fill" style="width:84%"></span></span><b>34%</b></li>
+            <li><span class="lbl">Electrical</span><span class="track"><span class="fill" style="width:62%"></span></span><b>25%</b></li>
+            <li><span class="lbl">General Maint.</span><span class="track"><span class="fill" style="width:50%"></span></span><b>20%</b></li>
+            <li><span class="lbl">Security</span><span class="track"><span class="fill" style="width:36%"></span></span><b>14%</b></li>
+            <li><span class="lbl">Other</span><span class="track"><span class="fill" style="width:16%"></span></span><b>7%</b></li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Revenue by Month</h3>
+          <ul class="rep-list">
+            <li><span class="lbl">May</span><span class="track"><span class="fill" style="width:52%;background:#2ea35a"></span></span><b>$3.1k</b></li>
+            <li><span class="lbl">Jun</span><span class="track"><span class="fill" style="width:61%;background:#2ea35a"></span></span><b>$3.7k</b></li>
+            <li><span class="lbl">Jul</span><span class="track"><span class="fill" style="width:58%;background:#2ea35a"></span></span><b>$3.5k</b></li>
+            <li><span class="lbl">Aug</span><span class="track"><span class="fill" style="width:74%;background:#2ea35a"></span></span><b>$4.4k</b></li>
+            <li><span class="lbl">Sep</span><span class="track"><span class="fill" style="width:88%;background:#2ea35a"></span></span><b>$5.2k</b></li>
+            <li><span class="lbl">Oct</span><span class="track"><span class="fill" style="width:79%;background:#2ea35a"></span></span><b>$4.8k</b></li>
+          </ul>
+        </div>
+      </div>
+      <div class="card table-scroll">
+        <h3>Technician Performance</h3>
+        <table>
+          <thead><tr><th>Technician</th><th>Jobs Done</th><th>Avg. Rating</th><th>On-Time %</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td><b>John K.</b></td><td>68</td><td><span class="stars" style="font-size:13px">&#9733;&#9733;&#9733;&#9733;&#9733;</span> 4.9</td><td>97%</td><td><span class="badge active"><span class="dot"></span>Active</span></td></tr>
+            <tr><td><b>Mary S.</b></td><td>55</td><td><span class="stars" style="font-size:13px">&#9733;&#9733;&#9733;&#9733;&#9733;</span> 4.8</td><td>95%</td><td><span class="badge active"><span class="dot"></span>Active</span></td></tr>
+            <tr><td><b>Peter A.</b></td><td>41</td><td><span class="stars" style="font-size:13px">&#9733;&#9733;&#9733;&#9733;&#9734;</span> 4.6</td><td>91%</td><td><span class="badge active"><span class="dot"></span>Active</span></td></tr>
+            <tr><td><b>David R.</b></td><td>37</td><td><span class="stars" style="font-size:13px">&#9733;&#9733;&#9733;&#9733;&#9734;</span> 4.5</td><td>89%</td><td><span class="badge processing"><span class="dot"></span>On Leave</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox" onclick="this.classList.remove('show')">
+  <button class="close">&times;</button>
+  <img id="lightbox-img" src="" alt="">
+</div>
+
+<script>
+  /* ================= NAVIGATION ================= */
+  const titles = {
+    overview:['Overview','Performance snapshot & key metrics'],
+    requests:['Maintenance Requests','All incoming service bookings'],
+    ads:['Ad Management','Advertising requests & campaigns'],
+    content:['Content & Banners','Control homepage media'],
+    reviews:['Featured Reviews','Curate homepage testimonials'],
+    complaints:['Complaints','Client feedback & issues'],
+    services:['Services Manager','Add / remove homepage services'],
+    reports:['Reports','Statistics & general performance']
+  };
+  document.querySelectorAll('.side-nav button[data-sec]').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.side-nav button').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('show'));
+    document.getElementById('sec-' + b.dataset.sec).classList.add('show');
+    document.getElementById('page-title').textContent = titles[b.dataset.sec][0];
+    document.getElementById('page-crumb').textContent = titles[b.dataset.sec][1];
+    window.scrollTo({top:0});
+  }));
+
+  /* ================= REQUESTS (defaults + live bookings from site) ================= */
+  const BASE_REQ = [
+    {id:'#FP-2041', client:'Alex Morgan', service:'General Maintenance', date:'2026-10-12', status:'Under Review'},
+    {id:'#FP-2036', client:'Sarah Mitchell', service:'Plumbing Services', date:'2026-10-05', status:'Processing'},
+    {id:'#FP-2029', client:'David Kimani', service:'Security — CCTV', date:'2026-09-28', status:'Processing'},
+    {id:'#FP-2012', client:'Amara Osei', service:'Electrical — Rewiring', date:'2026-09-14', status:'Finished'},
+    {id:'#FP-1998', client:'Peter Novak', service:'Plumbing Services', date:'2026-08-31', status:'Finished'},
+    {id:'#FP-1987', client:'Linda Chen', service:'General Maintenance', date:'2026-08-22', status:'Canceled'}
+  ];
+  const badgeFor = s => ({
+    'Under Review':'<span class="badge review"><span class="dot"></span>Under Review</span>',
+    'Processing':'<span class="badge processing"><span class="dot"></span>Processing</span>',
+    'Finished':'<span class="badge finished"><span class="dot"></span>Finished</span>',
+    'Canceled':'<span class="badge canceled"><span class="dot"></span>Canceled</span>'
+  }[s] || s);
+  function fmt(d){ return new Date(d + 'T00:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}); }
+
+  function renderRequests(){
+    const live = JSON.parse(localStorage.getItem('fp_bookings') || '[]');
+    const all = live.map(b => ({id:b.id, client:b.client, service:b.service, date:b.date, status:b.status, photos:b.photos||0, msg:b.message||''})).concat(BASE_REQ);
+    const tbody = document.getElementById('req-tbody');
+    tbody.innerHTML = '';
+    all.forEach(r => {
+      const actions = r.status === 'Under Review'
+        ? '<button class="btn sm">Approve</button> <button class="btn sm danger">Cancel</button>'
+        : (r.status === 'Canceled' ? '<button class="btn sm ghost">Restore</button>' : '<button class="btn sm ghost">Details</button>');
+      tbody.insertAdjacentHTML('beforeend',
+        '<tr data-status="' + r.status + '" data-date="' + r.date + '">' +
+        '<td class="cell-id">' + r.id + (r.photos ? ' <span class="badge new" title="Photos attached"><span class="dot"></span>' + r.photos + ' &#128247;</span>' : '') + '</td>' +
+        '<td>' + r.client + '</td><td>' + r.service + '</td>' +
+        '<td class="nowrap">' + fmt(r.date) + '</td><td>' + badgeFor(r.status) + '</td>' +
+        '<td class="nowrap">' + actions + '</td></tr>');
+    });
+    applyReqFilters();
+  }
+
+  /* ---- Sorting ---- */
+  document.querySelectorAll('#req-table th.sortable').forEach(th => th.addEventListener('click', () => {
+    const tbody = document.querySelector('#req-table tbody');
+    const col = [...th.parentElement.children].indexOf(th);
+    const asc = !th.classList.contains('asc');
+    document.querySelectorAll('#req-table th').forEach(x => x.classList.remove('asc','desc'));
+    th.classList.add(asc ? 'asc' : 'desc');
+    const rows = [...tbody.querySelectorAll('tr')];
+    rows.sort((a,b) => (asc?1:-1) * a.children[col].textContent.trim().localeCompare(b.children[col].textContent.trim()));
+    rows.forEach(r => tbody.appendChild(r));
+  }));
+
+  /* ---- Filters ---- */
+  const fStatus = document.getElementById('f-status'), fFrom = document.getElementById('f-from'),
+        fTo = document.getElementById('f-to'), fSearch = document.getElementById('f-search');
+  [fStatus,fFrom,fTo,fSearch].forEach(el => el.addEventListener('input', applyReqFilters));
+  function applyReqFilters(){
+    let visible = 0;
+    document.querySelectorAll('#req-tbody tr').forEach(tr => {
+      const ok = (!fStatus.value || tr.dataset.status === fStatus.value)
+        && (!fFrom.value || tr.dataset.date >= fFrom.value)
+        && (!fTo.value || tr.dataset.date <= fTo.value)
+        && (!fSearch.value || tr.textContent.toLowerCase().includes(fSearch.value.toLowerCase()));
+      tr.style.display = ok ? '' : 'none';
+      if(ok) visible++;
+    });
+    document.getElementById('req-empty').style.display = visible ? 'none' : '';
+  }
+  function resetReqFilters(){ fStatus.value=''; fFrom.value=''; fTo.value=''; fSearch.value=''; applyReqFilters(); }
+  renderRequests();
+
+  /* ================= ADS ================= */
+  const ADS = [
+    {state:'Pending', initials:'HH', name:'Hypohot Hardware Supplier', email:'ads@hypohot.com', phone:'+1234567890', req:'Oct 12, 2026', start:'2026-10-20', end:'2026-11-20',
+     desc:'Banner advertisement for hardware supplies — tools, plumbing and electrical materials. Targeting homeowners in the metro area.'},
+    {state:'Active', initials:'CS', name:'City Secure CCTV', email:'marketing@citysecure.com', phone:'+1987654321', req:'Oct 1, 2026', start:'2026-10-05', end:'2026-12-05',
+     desc:'Sidebar video ad (15s) promoting home security camera packages with free installation offer.'},
+    {state:'Approved', initials:'FP', name:'FreshPaint Co.', email:'hello@freshpaint.co', phone:'+1555666777', req:'Sep 26, 2026', start:'2026-11-01', end:'2026-11-30',
+     desc:'Homepage hero banner takeover for a seasonal painting services discount campaign.'},
+    {state:'Finished', initials:'GS', name:'GardenScape Pro', email:'ads@gardenscape.io', phone:'+1444333222', req:'Aug 15, 2026', start:'2026-08-20', end:'2026-09-15',
+     desc:'Gallery sponsorship banner for landscaping and garden maintenance services. Campaign completed Sep 15, 2026.'},
+    {state:'Canceled', initials:'RC', name:'RapidClean Services', email:'book@rapidclean.net', phone:'+1777888999', req:'Sep 5, 2026', start:'2026-09-10', end:'2026-10-10',
+     desc:'Popup ad for deep-cleaning packages. Canceled by advertiser before launch.'}
+  ];
+  const badgeClass = {Pending:'pending',Approved:'approved',Active:'active',Finished:'finished',Canceled:'canceled'};
+  function renderAds(){
+    document.getElementById('ad-list').innerHTML = '';
+    ADS.forEach(a => {
+      document.getElementById('ad-list').insertAdjacentHTML('beforeend',
+        '<div class="card ad-card" data-state="' + a.state + '">' +
+        '<div class="ad-head"><div class="who"><div class="avatar">' + a.initials + '</div>' +
+        '<div><div class="name">' + a.name + '</div><div class="contact">' + a.email + ' &middot; ' + a.phone + ' &middot; Requested ' + a.req + '</div></div></div>' +
+        '<span class="badge ' + badgeClass[a.state] + '"><span class="dot"></span>' + a.state + '</span></div>' +
+        '<div class="ad-desc"><b>Ad Description</b>' + a.desc + '</div>' +
+        '<div class="ad-grid">' +
+          '<div class="field"><label>Start Date</label><input type="date" value="' + a.start + '"></div>' +
+          '<div class="field"><label>End Date</label><input type="date" value="' + a.end + '"></div>' +
+          '<div class="field"><label>State</label><select onchange="setAdState(this)">' +
+            ['Pending','Approved','Active','Finished','Canceled'].map(s => '<option' + (s===a.state?' selected':'') + '>' + s + '</option>').join('') + '</select></div>' +
+          '<div class="field"><label>&nbsp;</label><button class="btn sm green" onclick="alert(\'Ad saved!\')">Save</button></div>' +
+        '</div></div>');
+    });
+    filterAds();
+  }
+  function setAdState(sel){
+    const card = sel.closest('.ad-card');
+    card.dataset.state = sel.value;
+    const badge = card.querySelector('.badge');
+    badge.className = 'badge ' + badgeClass[sel.value];
+    badge.innerHTML = '<span class="dot"></span>' + sel.value;
+    filterAds();
+  }
+  function filterAds(){
+    const f = document.getElementById('f-ad-status').value;
+    let n = 0;
+    document.querySelectorAll('.ad-card').forEach(c => {
+      const show = !f || c.dataset.state === f;
+      c.style.display = show ? '' : 'none';
+      if(show) n++;
+    });
+    document.getElementById('ad-count').textContent = n + ' ad request(s) shown';
+  }
+  document.getElementById('f-ad-status').addEventListener('input', filterAds);
+  renderAds();
+
+  /* ================= CONTENT: hero slots ================= */
+  const HERO_IMGS = [
+    'https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=500&q=60',
+    'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=500&q=60',
+    'https://images.unsplash.com/photo-1581244277943-fe4a9c777189?auto=format&fit=crop&w=500&q=60',
+    'https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=500&q=60'
+  ];
+  document.getElementById('hero-slots').innerHTML = HERO_IMGS.map((src,i) =>
+    '<div class="media-slot"><label class="ms-lbl">Hero Slide ' + (i+1) + '</label>' +
+    '<div class="media-box has-media" onclick="this.parentElement.querySelector(\'input\').click()">' +
+    '<img src="' + src + '" alt=""><div class="chg">Change image</div></div>' +
+    '<div class="upload-row"><button class="btn sm ghost" onclick="this.parentElement.querySelector(\'input\').click()">Upload</button><span class="fname">slide-' + (i+1) + '.jpg</span></div>' +
+    '<input type="file" accept="image/*" hidden onchange="previewMedia(this)"></div>').join('');
+
+  function previewMedia(input){
+    const file = input.files[0];
+    if(!file) return;
+    const box = input.closest('.media-slot').querySelector('.media-box');
+    const url = URL.createObjectURL(file);
+    if(file.type.startsWith('video')) box.innerHTML = '<video src="' + url + '" controls muted></video><div class="chg">Change video</div>';
+    else box.innerHTML = '<img src="' + url + '" alt=""><div class="chg">Change image</div>';
+    box.classList.add('has-media');
+    input.closest('.media-slot').querySelector('.fname').textContent = file.name;
+  }
+
+  /* ================= FEATURED REVIEWS (defaults + incoming from service pages) ================= */
+  const BASE_REVIEWS = [
+    {n:'Sarah Mitchell', svc:'Plumbing Services &middot; 2 weeks ago', r:5, t:'FIXPRO fixed our leaking pipes the same day we called. Professional, punctual and very fairly priced. Highly recommended!', featured:true},
+    {n:'David Kimani', svc:'Electrical &middot; 1 month ago', r:5, t:'The electrician rewired our entire kitchen quickly and safely. Great communication from booking to completion.', featured:true},
+    {n:'Amara Osei', svc:'Security &middot; 1 month ago', r:4, t:'CCTV installation was clean and tidy. Took a little longer than expected, but the quality of work was excellent.', featured:false},
+    {n:'Peter Novak', svc:'General Maintenance &middot; 2 months ago', r:5, t:'Quarterly maintenance plan is worth every cent. The team is reliable and thorough every single visit.', featured:false}
+  ];
+  function starStr(r){ let o=''; for(let i=1;i<=5;i++) o += i<=r ? '&#9733;' : '&#9734;'; return o; }
+  function renderReviews(){
+    const incoming = JSON.parse(localStorage.getItem('fp_reviews') || '[]');
+    const box = document.getElementById('rev-list');
+    box.innerHTML = '';
+    incoming.forEach(rv => {
+      box.insertAdjacentHTML('beforeend',
+        '<div class="card rev-card"><div class="rev-top"><div class="avatar">' + rv.n.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase() + '</div>' +
+        '<div><div class="name">' + rv.n + '</div><div class="svc">' + rv.service + ' &middot; ' + (rv.date||'') + '</div></div>' +
+        '<span class="badge new" style="margin-left:auto"><span class="dot"></span>New</span></div>' +
+        '<div class="stars">' + starStr(rv.r) + '</div><p>"' + rv.t + '"</p>' +
+        '<button class="feature-btn" onclick="toggleFeature(this)">Feature on Homepage</button></div>');
+    });
+    BASE_REVIEWS.forEach(rv => {
+      box.insertAdjacentHTML('beforeend',
+        '<div class="card rev-card"><div class="rev-top"><div class="avatar">' + rv.n.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase() + '</div>' +
+        '<div><div class="name">' + rv.n + '</div><div class="svc">' + rv.svc + '</div></div></div>' +
+        '<div class="stars">' + starStr(rv.r) + '</div><p>"' + rv.t + '"</p>' +
+        '<button class="feature-btn' + (rv.featured?' featured':'') + '" onclick="toggleFeature(this)">' + (rv.featured?'Featured on Homepage':'Feature on Homepage') + '</button></div>');
+    });
+    updateFeatCount();
+    document.getElementById('kpi-reviews').textContent = incoming.length;
+  }
+  function toggleFeature(btn){
+    btn.classList.toggle('featured');
+    btn.textContent = btn.classList.contains('featured') ? 'Featured on Homepage' : 'Feature on Homepage';
+    updateFeatCount();
+  }
+  function updateFeatCount(){
+    document.getElementById('feat-count').textContent = document.querySelectorAll('.feature-btn.featured').length;
+  }
+  renderReviews();
+
+  /* ================= COMPLAINTS (echo from client dashboard) ================= */
+  function renderComplaints(){
+    const list = JSON.parse(localStorage.getItem('fp_complaints') || '[]');
+    document.getElementById('complaint-n').textContent = list.filter(c => c.status !== 'Resolved').length;
+    document.getElementById('kpi-complaints').textContent = list.filter(c => c.status !== 'Resolved').length;
+    document.getElementById('complaint-summary').textContent = list.length + ' complaint(s) received — ' + list.filter(c => c.status !== 'Resolved').length + ' open';
+    const box = document.getElementById('complaint-list');
+    box.innerHTML = list.length ? '' : '<div class="card" style="text-align:center;color:var(--grey);padding:36px;font-size:14px">No complaints received. &#128077;</div>';
+    [...list].reverse().forEach(c => {
+      const idx = list.indexOf(c);
+      const photos = (c.photos||[]).map(p => '<img src="' + p + '" onclick="openLightbox(this.src)">').join('');
+      box.insertAdjacentHTML('beforeend',
+        '<div class="complaint-card"><div class="c-top"><h4>' + c.service + ' <span style="color:var(--grey);font-weight:400">' + c.id + '</span></h4>' +
+        '<span class="badge ' + (c.status === 'Resolved' ? 'resolved' : 'review') + '"><span class="dot"></span>' + c.status + '</span></div>' +
+        '<p>' + c.text + '</p>' +
+        '<div class="c-meta">By ' + c.by + ' &middot; ' + c.date + '</div>' +
+        (photos ? '<div class="c-photos">' + photos + '</div>' : '') +
+        '<div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">' +
+          (c.status !== 'Resolved' ? '<button class="btn sm green" onclick="resolveComplaint(' + idx + ')">Mark as Resolved</button>' : '') +
+          '<button class="btn sm danger" onclick="deleteComplaint(' + idx + ')">Delete</button>' +
+        '</div></div>');
+    });
+    /* activity feed */
+    const act = document.getElementById('activity-body');
+    act.innerHTML = '';
+    list.slice(-3).reverse().forEach(c => act.insertAdjacentHTML('beforeend',
+      '<tr><td class="cell-id">' + c.id + '</td><td>Complaint received — ' + c.service + '</td><td class="nowrap" style="font-size:12px;color:var(--grey)">' + c.date + '</td></tr>'));
+    ['#FP-2041|New maintenance request — General Maintenance|10 min ago',
+     '#AD-105|Ad request received — Hypohot Hardware|1 hr ago',
+     '#FP-2036|Technician John K. assigned — Plumbing|3 hrs ago'].forEach(s => {
+      const p = s.split('|');
+      act.insertAdjacentHTML('beforeend','<tr><td class="cell-id">' + p[0] + '</td><td>' + p[1] + '</td><td class="nowrap" style="font-size:12px;color:var(--grey)">' + p[2] + '</td></tr>');
+    });
+  }
+  function resolveComplaint(i){
+    const list = JSON.parse(localStorage.getItem('fp_complaints') || '[]');
+    list[i].status = 'Resolved';
+    localStorage.setItem('fp_complaints', JSON.stringify(list));
+    renderComplaints();
+  }
+  function deleteComplaint(i){
+    if(!confirm('Delete this complaint?')) return;
+    const list = JSON.parse(localStorage.getItem('fp_complaints') || '[]');
+    list.splice(i,1);
+    localStorage.setItem('fp_complaints', JSON.stringify(list));
+    renderComplaints();
+  }
+  function clearResolved(){
+    const list = JSON.parse(localStorage.getItem('fp_complaints') || '[]').filter(c => c.status !== 'Resolved');
+    localStorage.setItem('fp_complaints', JSON.stringify(list));
+    renderComplaints();
+  }
+  function openLightbox(src){
+    document.getElementById('lightbox-img').src = src;
+    document.getElementById('lightbox').classList.add('show');
+  }
+  renderComplaints();
+
+  /* ================= SERVICES MANAGER ================= */
+  const DEFAULT_SVCS = [
+    {id:'plumbing', name:'Plumbing Services', desc:'Leaks, pipe replacement, bathroom fittings and repairs.'},
+    {id:'electrical', name:'Electrical', desc:'Wiring, lighting, inspections and emergency repairs.'},
+    {id:'security', name:'Security', desc:'CCTV, smart locks and home security solutions.'},
+    {id:'maintenance', name:'General Maintenance', desc:'Repairs, installations and home upkeep.'}
+  ];
+  const GEN_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>';
+  function getExtraSvcs(){ try{ return JSON.parse(localStorage.getItem('fp_services') || '[]'); }catch(e){ return []; } }
+  function renderServices(){
+    const box = document.getElementById('svc-list');
+    box.innerHTML = '<div style="font-size:12px;color:var(--grey);margin-bottom:12px">Default services cannot be removed. Added services appear instantly on the homepage and in the booking form.</div>';
+    DEFAULT_SVCS.forEach(s => box.insertAdjacentHTML('beforeend',
+      '<div class="svc-item"><div class="avatar">' + GEN_ICON + '</div><div><div class="name">' + s.name + '</div><div class="desc">' + s.desc + '</div></div>' +
+      '<a class="btn sm ghost" style="margin-left:auto" href="service.html?s=' + s.id + '" target="_blank">View</a></div>'));
+    getExtraSvcs().forEach((s,i) => box.insertAdjacentHTML('beforeend',
+      '<div class="svc-item"><div class="avatar" style="background:#0f766e">' + GEN_ICON + '</div><div><div class="name">' + s.name + '</div><div class="desc">' + s.desc + '</div></div>' +
+      '<button class="btn sm danger del" onclick="removeService(' + i + ')">Remove</button></div>'));
+  }
+  function addService(){
+    const name = document.getElementById('ns-name').value.trim();
+    const desc = document.getElementById('ns-desc').value.trim();
+    if(!name || !desc){ alert('Please fill in both fields'); return; }
+    const list = getExtraSvcs();
+    list.push({id:'custom-' + Date.now(), name:name, desc:desc});
+    localStorage.setItem('fp_services', JSON.stringify(list));
+    document.getElementById('ns-name').value = '';
+    document.getElementById('ns-desc').value = '';
+    renderServices();
+    alert('"' + name + '" added to the homepage services section!');
+  }
+  function removeService(i){
+    if(!confirm('Remove this service from the homepage?')) return;
+    const list = getExtraSvcs();
+    list.splice(i,1);
+    localStorage.setItem('fp_services', JSON.stringify(list));
+    renderServices();
+  }
+  renderServices();
+</script>
+
+</body>
+</html>

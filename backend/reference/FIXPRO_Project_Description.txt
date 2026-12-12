@@ -1,0 +1,345 @@
+FIXPRO — PROJECT DESCRIPTION AND REQUIREMENTS
+================================================
+Prepared: 2 December 2026
+
+PURPOSE OF THIS DOCUMENT
+------------------------
+This document describes the intended FIXPRO application and its business requirements. The accompanying HTML pages will be provided separately. Use those HTML pages as the primary visual and UI/UX reference: inspect their layouts, navigation, content, terminology, and responsive behavior before designing the frontend or API integration.
+
+IMPORTANT STARTING INSTRUCTION
+------------------------------
+Build the project from the beginning. Do not assume that an existing Django backend, database, migrations, or implementation is being supplied. First review this description and the provided HTML pages, then propose a clear architecture and implementation stages. Discuss important ambiguities before locking in the database schema. Develop incrementally and test each stage before moving to the next.
+
+1. PROJECT OVERVIEW
+-------------------
+Project name: FIXPRO
+
+FIXPRO is a service-business platform where customers can browse services, submit service bookings, follow their booking progress, communicate with customer support, submit reviews and complaints, and receive notifications. Company staff use an administrative interface to manage services, bookings, technicians, customers, complaints, advertisements, support conversations, and reports.
+
+The system must support both:
+- Registered customers, who can use customer-account features.
+- Guest customers, who can submit a booking without creating an account.
+
+Main backend technology:
+- Python
+- Django
+- PostgreSQL
+- Django REST Framework is recommended if the supplied HTML frontend will communicate with the backend through APIs.
+
+The final frontend approach should be decided after reviewing the supplied HTML pages. Do not assume that the HTML files are already a complete working frontend; they may be design/reference pages.
+
+Payment processing is NOT required at this stage. Do not implement payment gateways, online payment flows, invoices for online payment, or payment-related business logic unless requirements are explicitly changed later.
+
+2. USER TYPES AND ACCESS CONTROL
+--------------------------------
+Use a custom user model with phone number as the primary login identifier. Authentication should use an OTP (one-time password) sent to the user's phone. The OTP delivery provider must be selected during implementation; a development mode may print/log OTPs for local testing, but production must use a real delivery provider.
+
+Expected user roles:
+
+A. Customer
+- Register or sign in using phone-number OTP authentication.
+- Browse the service catalog and service details.
+- Create bookings.
+- View their own bookings and booking status/history.
+- Cancel a booking when its current status and business rules allow cancellation.
+- Start or continue a support conversation.
+- Attach/forward one or more of their own bookings to a support conversation.
+- Submit a review for an eligible completed booking.
+- Submit and follow up on complaints related to their own booking or a relevant service.
+- View and mark their notifications as read.
+
+B. Guest customer
+- Submit a booking without registering or signing in.
+- Required booking information: name, phone number, address, selected service, and description of the problem/request.
+- Guest bookings must be visible to staff in the administrative interface.
+- Staff should be able to contact the guest by phone.
+- Guests do not have customer-account access to booking tracking, authenticated chat, reviews, or complaints. These restrictions may be revised if the business later requests guest verification or guest tracking.
+
+C. Technician
+- Have a staff account and technician role.
+- View bookings to which they are currently assigned, subject to permissions defined by the business.
+- See relevant booking details needed to perform the work.
+- Should not automatically receive administrator privileges.
+
+D. Support employee
+- Access the support inbox/conversations.
+- Read and reply to customer messages.
+- See bookings explicitly linked to a conversation, subject to access permissions.
+- Should not automatically have unrestricted access to administrative functions such as changing system settings or managing users.
+
+E. Manager / Administrator
+- Manage operational data according to role permissions.
+- Manage services, bookings, technician assignments, reviews, complaints, and advertisement requests/publications.
+- View relevant dashboards and reports.
+- Access support conversations as permitted.
+
+Implement role-based access control carefully. A person being a support employee or technician must not give them full administrator access. Use Django permissions/groups or an equivalent permission system in addition to user-role checks where appropriate.
+
+3. SERVICES CATALOG
+-------------------
+The application needs a service catalog that customers can browse without necessarily signing in.
+
+A service should support information such as:
+- Name and short description.
+- Detailed description.
+- Image/cover image.
+- Active/inactive or published status.
+- Optional gallery or examples of previous work.
+
+Administrators/managers should be able to create, edit, publish/unpublish, and manage services. Only active/published services should be exposed in the public catalog.
+
+Review the supplied HTML pages to identify the actual service-card, service-detail, gallery, and navigation requirements before finalizing fields and endpoints.
+
+4. BOOKINGS
+-----------
+Customers can create bookings for a selected service.
+
+Registered booking information should include, as appropriate:
+- Customer account.
+- Selected service.
+- Customer name and contact phone (with sensible handling of profile defaults and edits).
+- Service address/location.
+- Problem/request description.
+- Booking reference number.
+- Booking status.
+- Created/updated timestamps.
+- Status-change history.
+- Assigned technicians (multiple technicians may be assigned to one booking).
+
+Guest booking information:
+- Name.
+- Phone number.
+- Address.
+- Selected service.
+- Problem/request description.
+- Booking reference and status for staff administration.
+- No customer account is required.
+
+The booking process must support both registered and guest customers without creating duplicate or separate business logic unnecessarily. A guest booking should be clearly identifiable as a guest booking.
+
+Booking management:
+- Staff can view, search, filter, and manage bookings.
+- Staff can update a booking's status according to a defined workflow.
+- Customers can see their own booking status and relevant status history.
+- Customers may cancel only when the booking is in a status that permits cancellation.
+- A status change must create a customer notification.
+- New bookings must create an administrative notification.
+
+Define the booking status names and allowed transitions with the business before implementing them. Enforce transitions on the server, not only in the frontend.
+
+5. MULTIPLE TECHNICIANS PER BOOKING
+-----------------------------------
+A single booking can have more than one technician assigned to it. Administrators/managers must be able to add, remove, and edit assignments.
+
+Do not design this as a single technician field. Use a proper assignment relationship/table so one booking can have multiple technicians and one technician can be assigned to multiple bookings.
+
+Recommended assignment information:
+- Booking.
+- Technician.
+- Assigned by (staff user).
+- Assignment timestamp.
+- Active/current assignment indicator.
+- Unassigned by and unassignment timestamp when an assignment is removed.
+
+Preserve assignment history instead of permanently deleting old assignment records. Prevent duplicate active assignments of the same technician to the same booking.
+
+6. REVIEWS AND TECHNICIAN PERFORMANCE REPORT
+--------------------------------------------
+A registered customer should be able to review an eligible completed booking.
+
+Expected review behavior:
+- One review per booking, unless the business later decides otherwise.
+- Star rating from 1 to 5.
+- Optional written comment.
+- Customer can view their own reviews and may be allowed to edit them according to a defined policy.
+- Staff can moderate visibility and manage inappropriate reviews.
+- Public reviews must not expose private customer information such as phone numbers or addresses.
+
+Technician performance report:
+- The administrative interface must display each technician's average star rating and the number of reviews included in the calculation.
+- The average is based on reviews of bookings to which that technician was assigned.
+- When multiple technicians are assigned to one booking, the same booking-level rating will be attributed to each technician who qualifies under the agreed attribution rule.
+- Define the attribution cutoff clearly. Recommended rule: record the technicians associated with the booking when the work is completed (or at another business-approved milestone), so later assignment edits do not unexpectedly rewrite historical report results.
+- Decide how to handle technicians with no reviews (display “No ratings” rather than a misleading zero).
+
+This is initially an administrative report, not a separate customer-facing rating for each technician.
+
+7. COMPLAINTS
+-------------
+Registered customers can submit complaints related to their own booking or a relevant service.
+
+Expected behavior:
+- A complaint includes a description and creation timestamp.
+- It may be linked to a booking and/or service, subject to validation that the booking belongs to the customer and the service relationship is valid.
+- Optional image attachments may be supported.
+- Customers can list and view their own complaints and see their status and staff response.
+- Staff can list, filter, review, respond to, and update complaint status.
+- A new complaint creates a notification for the appropriate administrative recipients.
+- Guest customers cannot submit complaints through the authenticated customer feature unless a verified guest-complaint process is added later.
+
+Define complaint statuses and transitions with the business. At minimum, the workflow should distinguish a newly submitted complaint, one being handled, and one resolved/closed.
+
+8. CUSTOMER SUPPORT CHAT
+------------------------
+The application needs a two-way chat system between authenticated customers and company support staff.
+
+Customer requirements:
+- An authenticated customer can open a support conversation and send messages.
+- The customer can continue an existing conversation and see its message history.
+- On a booking page/card, show an underlined text link with the wording: “Talk to support”.
+- Clicking “Talk to support” should open or create a support conversation and associate/forward that booking to the conversation.
+- The customer may be able to attach more than one of their own bookings to a conversation. They must never be able to attach another customer's booking.
+- A customer can see only their own conversations and messages.
+
+Support/admin requirements:
+- Staff need an inbox/dashboard to see incoming conversations and unread messages.
+- Support staff can open conversations and reply.
+- Staff can see booking references/details explicitly linked to the conversation, with permission checks.
+- Conversation status should support a manageable lifecycle, such as open, pending, and closed (confirm final names with the business).
+- Consider allowing a conversation to be assigned to a support employee, while allowing authorized managers/admins to oversee conversations.
+
+Suggested core data concepts:
+- Conversation: customer, assigned support employee (optional), status, timestamps.
+- Message: conversation, sender, content, timestamp, read state/read receipts as needed.
+- Conversation-booking relationship: conversation and linked booking.
+
+The chat must be persistent: messages should remain available after users log out and return.
+
+9. ADVERTISEMENT REQUESTS AND PUBLISHED ADVERTISEMENTS
+-----------------------------------------------------
+The system needs an advertisement-request workflow and a way for administrators to publish advertisements.
+
+Advertisement requests:
+- A person/business can submit a request asking FIXPRO to publish or display an advertisement.
+- The request should be stored for staff review.
+- Staff should be able to view requests and approve, reject, or otherwise update their status.
+- A new advertisement request must create a notification for the appropriate administrative recipients.
+
+The exact request form fields are not fully specified yet. Potential fields include contact name, phone, business/advertiser name, description, and optional image or supporting material. Confirm the form using the supplied HTML pages and business requirements before finalizing it.
+
+Published advertisements:
+- Authorized staff can create, edit, publish, deactivate, and schedule advertisements.
+- An advertisement may contain a title, description, image, optional destination/action link, start date, and expiration/end date.
+- Only currently active and published advertisements should appear to customers.
+- When a new advertisement is published/available, registered customers should receive a notification.
+- Do not notify customers merely because an unpublished draft was saved. Notify them on the agreed publication event.
+
+Keep advertisement requests distinct from the advertisements that are actually approved and published.
+
+10. NOTIFICATION SYSTEM
+-----------------------
+Implement a persistent in-app notification system backed by PostgreSQL. Notifications should not exist only in browser memory or disappear when the user closes the page.
+
+Administrative notifications:
+- A new booking is submitted.
+- A new complaint is submitted.
+- A new advertisement request is submitted.
+- A customer sends a new chat message / a new support conversation needs attention.
+
+Customer notifications:
+- Support sends a message in one of the customer's conversations.
+- The status of one of the customer's bookings changes.
+- A new advertisement is published/available.
+
+Notification functionality:
+- List notifications for the currently authenticated user.
+- Show unread notification count.
+- Mark one notification as read.
+- Optionally mark all as read.
+- Include a safe link/action target so clicking a notification takes the user to the relevant booking, complaint, conversation, or advertisement.
+- Enforce recipient ownership: users must never read, mark, or modify another user's notifications.
+- Administrative notification recipients and customer recipient rules must be configurable/clearly defined. Avoid notifying every staff account indiscriminately if the organization needs role-, team-, or assignment-based routing.
+
+Recommended implementation approach:
+- Store notification records in the database.
+- Centralize notification creation in reusable services/event handlers rather than duplicating logic in unrelated views.
+- Create notifications only after the related operation has successfully committed to the database; use transaction-safe event handling.
+- Prevent accidental duplicate notifications when the same event is processed more than once.
+- Start with reliable REST APIs and database persistence. Add real-time delivery with WebSockets/Django Channels as a later stage. WebSockets should deliver updates, while the database remains the source of truth.
+
+11. ADMINISTRATIVE INTERFACE
+----------------------------
+The staff interface should provide role-appropriate access to:
+- Services and service galleries.
+- All bookings, including guest bookings.
+- Booking status changes and history.
+- Multiple technician assignments and assignment history.
+- Customers and staff accounts, subject to permissions.
+- Reviews and review moderation.
+- Complaints and staff responses.
+- Advertisement requests and published advertisements.
+- Support conversations and messages.
+- Notifications and unread counts.
+- Technician average-rating report and review counts.
+
+Provide useful searching, filtering, pagination, and clear empty/loading/error states. Important operations such as changing status, removing an assignment, rejecting an advertisement request, or closing a conversation should be protected by server-side authorization and validation.
+
+12. NON-FUNCTIONAL AND SECURITY REQUIREMENTS
+--------------------------------------------
+- Use PostgreSQL as the primary database.
+- Use environment variables for secrets and environment-specific settings. Never commit passwords, secret keys, OTP provider credentials, or production database credentials.
+- Use a supported Django version and compatible dependency versions; pin dependencies in requirements.txt.
+- Use secure passwordless/OTP authentication with expiry, attempt limits, resend limits, and sensible abuse protection.
+- Validate ownership on the backend for bookings, reviews, complaints, conversations, messages, and notifications.
+- Apply role-based authorization to all staff operations.
+- Validate file type and file size for uploaded images/attachments.
+- Do not expose private customer contact data through public APIs.
+- Use database constraints and transactions for important integrity rules.
+- Keep business logic out of frontend-only checks. The backend must enforce permissions and state transitions.
+- Add automated tests for models, API permissions, business rules, and important edge cases.
+- Provide clear setup instructions, migrations, sample/test data where useful, and API documentation.
+- Plan for production deployment, logging, backups, static/media storage, HTTPS, and secure CORS/CSRF configuration.
+
+13. SUGGESTED DEVELOPMENT ORDER
+--------------------------------
+Build incrementally and test each stage before proceeding. A suggested order is:
+
+Stage 0 — Review the HTML pages, confirm requirements, produce the architecture/database relationship plan, clarify open business rules, and agree on the API/frontend integration approach.
+
+Stage 1 — Project foundation: Django configuration, PostgreSQL, custom phone-based user model, OTP authentication, roles, permissions, and automated tests.
+
+Stage 2 — Services and bookings: public service catalog, registered bookings, guest bookings, staff booking management, status workflow/history, and customer booking views.
+
+Stage 3 — Multiple technician assignments: assignment history, admin editing, booking API updates, and data integrity. If building from a completely new database, implement this correctly from the start rather than creating a legacy single-technician field.
+
+Stage 4 — Reviews, complaints, and technician performance reporting: customer ownership rules, review eligibility, complaint workflow, moderation/responses, rating attribution, and reports.
+
+Stage 5 — Persistent notification foundation: notification models/APIs, recipient rules, unread counts, and notifications triggered by booking/complaint events.
+
+Stage 6 — Advertisement requests and published advertisements, including administrative review and customer notifications.
+
+Stage 7 — Support chat: conversations, messages, booking linking, support inbox, conversation assignment/status, and message notifications.
+
+Stage 8 — Real-time updates: WebSockets/Django Channels for live messages and live notifications, while retaining database persistence and REST fallbacks.
+
+Stage 9 — Frontend integration, end-to-end testing, security review, deployment preparation, and documentation.
+
+The stages can be adjusted after inspecting the HTML pages, but do not skip architecture review, authorization, migrations, or testing.
+
+14. OPEN QUESTIONS TO CONFIRM BEFORE FINALIZING THE DESIGN
+---------------------------------------------------------
+These details are not fully defined in the requirements and should be discussed before implementation:
+
+1. OTP delivery: Which SMS provider will be used in production? Is phone verification required at registration and every login?
+2. Booking statuses: What exact statuses are needed, and which transitions/cancellations are allowed?
+3. Technician visibility: Can technicians see only their assigned bookings, and what booking fields can they edit?
+4. Review attribution: At what point should a booking's review be attributed to its assigned technicians: when work is completed, when the booking is marked finished, or another milestone?
+5. Support permissions: Should support employees be a separate role from administrators? Can administrators see all conversations? Can customers open multiple conversations or only one active conversation?
+6. Chat capabilities: Are text messages sufficient initially, or are image/file attachments, voice messages, typing indicators, and read receipts required?
+7. Advertisement requests: Who can submit them (any visitor, registered customer, or business account), and what fields/files are required?
+8. Advertisement publication: Should notifications go to all registered customers or only selected customer groups? Should customers also see advertisements on the homepage?
+9. Administrative notifications: Which staff roles/teams receive each event? Should technicians receive notifications for new assignments or changes to their assigned bookings?
+10. Guest bookings: Is a confirmation SMS or reference number needed so guests can identify their booking when contacting the company?
+
+15. WORKING STYLE / EXPECTATIONS
+--------------------------------
+- Treat the supplied HTML pages as the visual and UI/UX reference. Do not redesign them arbitrarily; explain any necessary changes before making them.
+- First understand the pages and their flows, then map them to backend features and data models.
+- Keep the implementation clean, modular, maintainable, and secure.
+- Explain the architecture and important decisions in straightforward language before introducing complex code.
+- Work in small, testable stages. For each stage, provide the changed files, setup/migration commands, API examples, and tests.
+- Do not move to the next stage until the current stage has been tested and its issues resolved.
+- Do not implement payment processing at this time.
+- Do not assume any previous codebase or project progress is available. This is a fresh implementation based on this document and the HTML reference pages.
+
+END OF PROJECT DESCRIPTION

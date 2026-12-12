@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FIXPRO — My Dashboard</title>
+<style>
+  :root{
+    --navy:#173a5c; --navy-dark:#0f2c47; --blue:#1e4a73;
+    --grey:#6b7a8d; --light:#f4f6f8; --line:#e2e8ee;
+    --text:#3d4a58; --white:#fff; --radius:6px;
+    --amber:#fdf3e3; --amber-t:#9a6a10;
+    --green:#e6f4ea; --green-t:#1d7a3e;
+    --red:#fdeaea; --red-t:#b3352b;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:var(--text);background:var(--light);line-height:1.55;}
+  a{text-decoration:none;color:inherit;}
+  button{font-family:inherit;cursor:pointer;}
+
+  header{display:flex;align-items:center;justify-content:space-between;padding:16px 40px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:50;}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;color:var(--navy);letter-spacing:1px;}
+  .logo svg{width:34px;height:34px;flex:none;}
+  .user-chip{display:flex;align-items:center;gap:12px;}
+  .avatar{width:38px;height:38px;border-radius:50%;background:var(--navy);color:#fff;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;flex:none;}
+  .uname{font-size:14px;font-weight:700;color:#22303d;}
+  .ulink{font-size:12px;color:var(--grey);}
+  .ulink:hover{color:var(--navy);}
+
+  .page-head{padding:40px 40px 0;max-width:1200px;margin:0 auto;}
+  .page-head h1{color:var(--navy);font-size:clamp(24px,3vw,34px);font-weight:800;}
+  .page-head p{color:var(--grey);font-size:15px;margin-top:4px;}
+
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;max-width:1200px;margin:28px auto 0;padding:0 40px;}
+  .stat-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:20px 24px;display:flex;align-items:center;gap:16px;}
+  .stat-card .dot{width:12px;height:12px;border-radius:50%;flex:none;}
+  .stat-card .num{font-size:30px;font-weight:800;color:#22303d;line-height:1;}
+  .stat-card .lbl{font-size:13px;color:var(--grey);}
+
+  .filters{max-width:1200px;margin:28px auto 0;padding:0 40px;display:flex;gap:10px;flex-wrap:wrap;}
+  .tab{background:#fff;border:1px solid var(--line);border-radius:30px;padding:8px 20px;font-size:14px;font-weight:600;color:var(--grey);transition:.2s;}
+  .tab:hover{border-color:var(--navy);color:var(--navy);}
+  .tab.active{background:var(--navy);border-color:var(--navy);color:#fff;}
+
+  .bookings{max-width:1200px;margin:22px auto 40px;padding:0 40px;display:grid;gap:16px;}
+  .booking{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:22px 26px;display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center;}
+  .b-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+  .booking h3{color:#22303d;font-size:18px;}
+  .ref{font-size:12px;color:var(--grey);letter-spacing:.5px;}
+  .b-meta{display:flex;gap:20px;flex-wrap:wrap;margin-top:8px;font-size:13px;color:var(--grey);}
+  .b-meta b{color:var(--text);font-weight:600;}
+  .b-actions{display:flex;flex-direction:column;align-items:flex-end;gap:10px;}
+  .badge{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;padding:6px 14px;border-radius:30px;}
+  .badge .dot{width:8px;height:8px;border-radius:50%;}
+  .badge.review{background:var(--amber);color:var(--amber-t);} .badge.review .dot{background:#e0a52e;}
+  .badge.processing{background:#e7f0f8;color:var(--navy);} .badge.processing .dot{background:var(--blue);animation:pulse 1.4s infinite;}
+  .badge.finished{background:var(--green);color:var(--green-t);} .badge.finished .dot{background:#2ea35a;}
+  .badge.resolved{background:var(--green);color:var(--green-t);} .badge.resolved .dot{background:#2ea35a;}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.35;}}
+  .btn{display:inline-block;background:var(--navy);color:#fff;border:1px solid transparent;padding:11px 26px;border-radius:var(--radius);font-weight:700;font-size:14px;transition:.2s;}
+  .btn:hover{background:var(--blue);}
+  .btn.sm{padding:9px 20px;font-size:13px;}
+  .btn.ghost{background:transparent;border-color:var(--navy);color:var(--navy);}
+  .btn.ghost:hover{background:var(--navy);color:#fff;}
+  .btn.danger{background:transparent;border-color:var(--red-t);color:var(--red-t);}
+  .btn.danger:hover{background:var(--red-t);color:#fff;}
+
+  .my-review{grid-column:1/-1;border-top:1px dashed var(--line);padding-top:14px;margin-top:4px;font-size:13px;color:var(--grey);}
+  .my-review .stars{color:#e8a020;letter-spacing:2px;font-size:15px;}
+  .my-review p{color:var(--text);margin-top:4px;}
+
+  /* ---------- Complaints ---------- */
+  .complaints{max-width:1200px;margin:0 auto 40px;padding:0 40px;display:grid;grid-template-columns:1fr 1.4fr;gap:22px;align-items:start;}
+  .card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:24px;}
+  .card h2{color:var(--navy);font-size:20px;margin-bottom:6px;}
+  .card .hint{font-size:13px;color:var(--grey);margin-bottom:16px;}
+  .field{margin-bottom:14px;}
+  .field label{display:block;font-size:13px;font-weight:700;color:#22303d;margin-bottom:5px;}
+  .field select,.field input,.field textarea{width:100%;border:1px solid #cfd8e0;border-radius:4px;padding:11px 12px;font-size:14px;font-family:inherit;color:var(--text);background:#fbfcfd;}
+  .field textarea{min-height:90px;resize:vertical;}
+  .upload-btn{display:inline-flex;align-items:center;gap:8px;border:1px dashed #94a3b3;background:#fbfcfd;color:#5b6b7c;border-radius:6px;padding:10px 16px;font-size:13px;font-weight:600;transition:.2s;}
+  .upload-btn:hover{border-color:var(--navy);color:var(--navy);}
+  .photo-previews{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;}
+  .photo-previews .thumb{width:64px;height:64px;border-radius:6px;overflow:hidden;position:relative;border:1px solid var(--line);}
+  .photo-previews .thumb img{width:100%;height:100%;object-fit:cover;}
+  .photo-previews .thumb button{position:absolute;top:2px;right:2px;background:rgba(15,44,71,.8);color:#fff;border:0;width:18px;height:18px;border-radius:50%;font-size:11px;line-height:1;}
+  .complaint-item{border:1px solid var(--line);border-radius:6px;padding:16px 18px;margin-bottom:12px;background:#fff;}
+  .complaint-item .c-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px;}
+  .complaint-item h4{color:#22303d;font-size:15px;}
+  .complaint-item .c-date{font-size:12px;color:var(--grey);}
+  .complaint-item p{font-size:14px;}
+  .complaint-item .c-photos{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;}
+  .complaint-item .c-photos img{width:70px;height:70px;object-fit:cover;border-radius:6px;border:1px solid var(--line);cursor:pointer;}
+
+  .cta-band{max-width:1200px;margin:0 auto 60px;padding:0 40px;}
+  .cta-band .inner{background:linear-gradient(90deg,var(--navy),var(--blue));border-radius:var(--radius);padding:44px 40px;text-align:center;color:#fff;}
+  .cta-band h2{font-size:clamp(20px,2.6vw,28px);margin-bottom:8px;font-weight:800;}
+  .cta-band p{opacity:.85;font-size:15px;margin-bottom:22px;}
+  .cta-band .btn{background:#fff;color:var(--navy);font-size:16px;padding:14px 38px;}
+  .cta-band .btn:hover{background:var(--light);}
+
+  /* ---------- Rating modal ---------- */
+  .modal-backdrop{position:fixed;inset:0;background:rgba(15,44,71,.55);display:none;align-items:center;justify-content:center;z-index:100;padding:20px;}
+  .modal-backdrop.show{display:flex;}
+  .modal{background:#fff;border-radius:8px;max-width:480px;width:100%;padding:30px;position:relative;animation:pop .18s ease-out;}
+  @keyframes pop{from{transform:scale(.94);opacity:0;}to{transform:scale(1);opacity:1;}}
+  .modal h3{color:var(--navy);font-size:20px;margin-bottom:4px;}
+  .m-service{font-size:13px;color:var(--grey);margin-bottom:18px;}
+  .modal .close{position:absolute;top:14px;right:14px;background:none;border:0;font-size:22px;color:var(--grey);}
+  .star-input{display:flex;gap:6px;font-size:34px;}
+  .star-input button{background:none;border:0;font-size:34px;color:#c7d0d9;padding:0 2px;transition:color .1s,transform .1s;}
+  .star-input button.on{color:#e8a020;}
+  .star-input button:hover{transform:scale(1.15);}
+  .modal textarea{width:100%;border:1px solid #cfd8e0;border-radius:4px;padding:11px;font-size:14px;font-family:inherit;min-height:100px;resize:vertical;}
+  .modal .submit{width:100%;margin-top:14px;background:var(--navy);color:#fff;border:0;padding:13px;border-radius:var(--radius);font-weight:700;font-size:15px;}
+  .modal .submit:hover{background:var(--blue);}
+  .hint2{font-size:13px;color:var(--grey);margin:6px 0 10px;min-height:18px;}
+
+  /* ---------- Lightbox ---------- */
+  .lightbox{position:fixed;inset:0;background:rgba(15,44,71,.9);display:none;align-items:center;justify-content:center;z-index:200;padding:24px;}
+  .lightbox.show{display:flex;}
+  .lightbox img{max-width:92%;max-height:88vh;border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,.5);}
+  .lightbox .close{position:absolute;top:20px;right:28px;background:none;border:0;color:#fff;font-size:34px;}
+
+  @media(max-width:860px){
+    header{padding:14px 20px;}
+    .uname{display:none;}
+    .stats,.filters,.bookings,.cta-band{padding-left:20px;padding-right:20px;}
+    .complaints{grid-template-columns:1fr;padding:0 20px;}
+    .page-head{padding:28px 20px 0;}
+    .booking{grid-template-columns:1fr;}
+    .b-actions{flex-direction:row;align-items:center;justify-content:space-between;width:100%;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="logo" href="index.html">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#173a5c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.1-2.1 2.7-2.5z"/></svg>
+    FIXPRO
+  </a>
+  <div class="user-chip">
+    <div style="text-align:right;">
+      <div class="uname">Alex Morgan</div>
+      <a class="ulink" href="index.html">&#8592; Back to site &middot; Log out</a>
+    </div>
+    <div class="avatar">AM</div>
+  </div>
+</header>
+
+<div class="page-head">
+  <h1>My Dashboard</h1>
+  <p>Track your booked services, share reviews, and send us feedback or complaints.</p>
+</div>
+
+<div class="stats">
+  <div class="stat-card"><span class="dot" style="background:#e0a52e"></span><div><div class="num" id="stat-review">1</div><div class="lbl">Under Review</div></div></div>
+  <div class="stat-card"><span class="dot" style="background:#1e4a73"></span><div><div class="num" id="stat-proc">2</div><div class="lbl">Processing</div></div></div>
+  <div class="stat-card"><span class="dot" style="background:#2ea35a"></span><div><div class="num" id="stat-fin">3</div><div class="lbl">Finished</div></div></div>
+</div>
+
+<div class="filters">
+  <button class="tab active" data-filter="all">All Bookings</button>
+  <button class="tab" data-filter="review">Under Review</button>
+  <button class="tab" data-filter="processing">Processing</button>
+  <button class="tab" data-filter="finished">Finished</button>
+</div>
+
+<div class="bookings" id="bookings-list"></div>
+
+<!-- Complaints -->
+<div class="complaints">
+  <div class="card">
+    <h2>Send a Complaint</h2>
+    <div class="hint">Something went wrong? Describe the issue and attach photos — our team will review it (visible to admin).</div>
+    <div class="field">
+      <label for="c-service">Related Service</label>
+      <select id="c-service"></select>
+    </div>
+    <div class="field">
+      <label for="c-text">Complaint Description</label>
+      <textarea id="c-text" placeholder="Describe what happened..."></textarea>
+    </div>
+    <div class="field">
+      <label>Photos (optional)</label>
+      <label class="upload-btn" for="c-photos">&#128247; Attach photos</label>
+      <input type="file" id="c-photos" accept="image/*" multiple hidden>
+      <div class="photo-previews" id="c-previews"></div>
+    </div>
+    <button class="btn" onclick="submitComplaint()">Submit Complaint</button>
+  </div>
+  <div class="card">
+    <h2>My Complaints</h2>
+    <div class="hint" id="c-count"></div>
+    <div id="c-list"></div>
+  </div>
+</div>
+
+<div class="cta-band">
+  <div class="inner">
+    <h2>Need something else fixed?</h2>
+    <p>Our experts are ready for your next project — book in less than a minute.</p>
+    <a class="btn" href="index.html#request">Book Another Service!</a>
+  </div>
+</div>
+
+<!-- Rating modal -->
+<div class="modal-backdrop" id="modal">
+  <div class="modal">
+    <button class="close" onclick="closeModal()">&times;</button>
+    <h3>Rate &amp; Review</h3>
+    <div class="m-service" id="modal-service">Service</div>
+    <div class="star-input" id="star-input">
+      <button type="button" data-v="1">&#9733;</button><button type="button" data-v="2">&#9733;</button><button type="button" data-v="3">&#9733;</button><button type="button" data-v="4">&#9733;</button><button type="button" data-v="5">&#9733;</button>
+    </div>
+    <div class="hint2" id="star-hint">Tap a star to rate</div>
+    <textarea id="review-text" placeholder="Tell us about your experience..."></textarea>
+    <button class="submit" onclick="submitReview()">Submit Review</button>
+  </div>
+</div>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox" onclick="this.classList.remove('show')">
+  <button class="close">&times;</button>
+  <img id="lightbox-img" src="" alt="">
+</div>
+
+<script>
+  /* ============ Data ============ */
+  const BOOKINGS = [
+    {id:'#FP-2041', name:'General Maintenance', status:'review', date:'Oct 10, 2026', sched:'Oct 15, 2026', tech:'Assigning...'},
+    {id:'#FP-2036', name:'Plumbing Services', status:'processing', date:'Oct 5, 2026', sched:'Oct 12, 2026', tech:'John K. · +1234567890'},
+    {id:'#FP-2029', name:'Security — CCTV Installation', status:'processing', date:'Sep 28, 2026', sched:'Oct 9, 2026', tech:'Peter A. · +1234567890'},
+    {id:'#FP-2012', name:'Electrical — Kitchen Rewiring', status:'finished', date:'Sep 14, 2026', sched:'Completed Sep 14', tech:'Mary S.', rating:5, review:'Great work, very professional team.'},
+    {id:'#FP-1998', name:'Plumbing Services', status:'finished', date:'Aug 31, 2026', sched:'Completed Aug 31', tech:'John K.', rating:5, review:'Fixed our leaking sink in under an hour. Very professional!'},
+    {id:'#FP-1985', name:'General Maintenance', status:'finished', date:'Aug 19, 2026', sched:'Completed Aug 19', tech:'David R.'}
+  ];
+
+  /* ============ Render bookings ============ */
+  function renderBookings(){
+    const box = document.getElementById('bookings-list');
+    box.innerHTML = '';
+    BOOKINGS.concat(JSON.parse(localStorage.getItem('fp_bookings')||'[]')).forEach(b => {
+      const st = {review:'review', processing:'processing', finished:'finished', 'Under Review':'review'}[b.status] || 'review';
+      const badge = {review:'<span class="badge review"><span class="dot"></span>Under Review</span>',
+        processing:'<span class="badge processing"><span class="dot"></span>Processing</span>',
+        finished:'<span class="badge finished"><span class="dot"></span>Finished</span>'}[st];
+      const action = st === 'finished'
+        ? '<button class="btn sm" onclick="openModal(this)">' + (b.review ? 'Edit Review' : 'Rate & Review') + '</button>'
+        : '<button class="btn ghost sm" onclick="alert(\'Booking details: ' + b.id + '\')">View Details</button>';
+      const meta = '<span>Booked: <b>' + b.date + '</b></span><span>Scheduled: <b>' + (b.sched||'') + '</b></span><span>Technician: <b>' + b.tech + '</b></span>' + (b.photos ? '<span>Photos: <b>' + b.photos + ' attached</b></span>' : '');
+      const myRev = b.review ? '<div class="my-review"><span class="stars">' + '&#9733;'.repeat(b.rating) + '</span><p>"' + b.review + '"</p></div>' : '';
+      box.insertAdjacentHTML('beforeend',
+        '<div class="booking" data-status="' + st + '"><div><div class="b-top"><h3>' + b.name + '</h3><span class="ref">' + b.id + '</span></div>' +
+        '<div class="b-meta">' + meta + '</div></div>' +
+        '<div class="b-actions">' + badge + action + '</div>' + myRev + '</div>');
+    });
+  }
+  renderBookings();
+
+  /* ============ Filter tabs ============ */
+  document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+    t.classList.add('active');
+    const f = t.dataset.filter;
+    document.querySelectorAll('.booking').forEach(b => b.style.display = (f === 'all' || b.dataset.status === f) ? '' : 'none');
+  }));
+
+  /* ============ Rating modal ============ */
+  let rating = 0;
+  const stars = document.querySelectorAll('#star-input button');
+  const hints = ['Tap a star to rate','Poor','Fair','Good','Very Good','Excellent'];
+  stars.forEach(s => s.addEventListener('click', () => {
+    rating = +s.dataset.v;
+    stars.forEach(x => x.classList.toggle('on', +x.dataset.v <= rating));
+    document.getElementById('star-hint').textContent = hints[rating];
+  }));
+  function openModal(btn){
+    const card = btn.closest('.booking');
+    document.getElementById('modal-service').textContent = card.querySelector('h3').textContent + ' · ' + card.querySelector('.ref').textContent;
+    document.getElementById('modal').classList.add('show');
+  }
+  function closeModal(){ document.getElementById('modal').classList.remove('show'); }
+  document.getElementById('modal').addEventListener('click', e => { if(e.target.id === 'modal') closeModal(); });
+  function submitReview(){
+    if(!rating){ document.getElementById('star-hint').textContent = 'Please select a star rating first'; return; }
+    closeModal();
+    alert('Thank you! Your ' + rating + '-star review has been submitted.');
+    rating = 0;
+    stars.forEach(x => x.classList.remove('on'));
+    document.getElementById('review-text').value = '';
+    document.getElementById('star-hint').textContent = 'Tap a star to rate';
+  }
+
+  /* ============ Complaints (echo to admin) ============ */
+  let cPhotos = [];
+  const svcSelect = document.getElementById('c-service');
+  ['General Maintenance','Plumbing Services','Electrical','Security — CCTV Installation','Other'].forEach(s =>
+    svcSelect.insertAdjacentHTML('beforeend','<option>' + s + '</option>'));
+
+  document.getElementById('c-photos').addEventListener('change', e => {
+    [...e.target.files].forEach(f => {
+      const r = new FileReader();
+      r.onload = ev => { cPhotos.push(ev.target.result); renderCPhotos(); };
+      r.readAsDataURL(f);
+    });
+    e.target.value = '';
+  });
+  function renderCPhotos(){
+    const box = document.getElementById('c-previews');
+    box.innerHTML = '';
+    cPhotos.forEach((p,i) => box.insertAdjacentHTML('beforeend',
+      '<div class="thumb"><img src="' + p + '"><button onclick="cPhotos.splice(' + i + ',1);renderCPhotos()">&times;</button></div>'));
+  }
+  function submitComplaint(){
+    const text = document.getElementById('c-text').value.trim();
+    if(!text){ alert('Please describe your complaint first'); return; }
+    const list = JSON.parse(localStorage.getItem('fp_complaints') || '[]');
+    list.push({
+      id:'#CP-' + (101 + list.length),
+      service:svcSelect.value,
+      text:text,
+      photos:cPhotos.slice(),
+      date:new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}),
+      by:'Alex Morgan',
+      status:'Under Review'
+    });
+    localStorage.setItem('fp_complaints', JSON.stringify(list));
+    document.getElementById('c-text').value = '';
+    cPhotos = []; renderCPhotos();
+    renderComplaints();
+    alert('Complaint sent! Our team will get back to you shortly.');
+  }
+  function renderComplaints(){
+    const list = JSON.parse(localStorage.getItem('fp_complaints') || '[]');
+    const box = document.getElementById('c-list');
+    document.getElementById('c-count').textContent = list.length + ' complaint(s) submitted';
+    box.innerHTML = list.length ? '' : '<div style="color:var(--grey);font-size:13px;padding:16px 0">No complaints yet — great!</div>';
+    [...list].reverse().forEach(c => {
+      const photos = c.photos.map((p,i) => '<img src="' + p + '" onclick="openLightbox(this.src)">').join('');
+      box.insertAdjacentHTML('beforeend',
+        '<div class="complaint-item"><div class="c-top"><h4>' + c.service + ' <span style="color:var(--grey);font-weight:400">' + c.id + '</span></h4>' +
+        '<span class="badge ' + (c.status === 'Resolved' ? 'resolved' : 'review') + '"><span class="dot"></span>' + c.status + '</span></div>' +
+        '<p>' + c.text + '</p><div class="c-date">' + c.date + '</div>' +
+        (photos ? '<div class="c-photos">' + photos + '</div>' : '') + '</div>');
+    });
+  }
+  function openLightbox(src){
+    document.getElementById('lightbox-img').src = src;
+    document.getElementById('lightbox').classList.add('show');
+  }
+  renderComplaints();
+</script>
+
+</body>
+</html>

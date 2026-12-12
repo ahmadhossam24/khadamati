@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FIXPRO — Service Details</title>
+<style>
+  :root{
+    --navy:#173a5c; --navy-dark:#0f2c47; --blue:#1e4a73;
+    --grey:#6b7a8d; --light:#f4f6f8; --line:#e2e8ee;
+    --text:#3d4a58; --white:#fff; --radius:6px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:var(--text);background:#fff;line-height:1.55;}
+  a{text-decoration:none;color:inherit;}
+  button{font-family:inherit;cursor:pointer;}
+
+  header{display:flex;align-items:center;justify-content:space-between;padding:16px 40px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:50;}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;color:var(--navy);letter-spacing:1px;}
+  .logo svg{width:34px;height:34px;flex:none;}
+  nav ul{display:flex;gap:30px;list-style:none;align-items:center;}
+  nav a{font-size:14px;font-weight:600;color:#33404d;}
+  nav a:hover{color:var(--navy);}
+  .login-btn{border:1px solid var(--navy);color:var(--navy);padding:7px 20px;border-radius:var(--radius);font-weight:700;font-size:14px;}
+  .login-btn:hover{background:var(--navy);color:#fff;}
+
+  /* ---------- Service hero ---------- */
+  .svc-hero{background:linear-gradient(120deg,var(--navy) 55%,var(--blue));color:#fff;padding:64px 40px;}
+  .svc-hero-inner{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1.3fr 1fr;gap:36px;align-items:center;}
+  .svc-hero h1{font-size:clamp(30px,4vw,48px);font-weight:800;line-height:1.15;margin-bottom:14px;}
+  .svc-hero .icon-big{width:64px;height:64px;border-radius:12px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;margin-bottom:20px;}
+  .svc-hero .icon-big svg{width:34px;height:34px;color:#fff;}
+  .svc-hero p{opacity:.88;font-size:16px;max-width:52ch;}
+  .svc-rate-box{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);border-radius:8px;padding:26px;text-align:center;}
+  .svc-rate-box .score{font-size:52px;font-weight:800;line-height:1;}
+  .stars{color:#e8a020;letter-spacing:2px;font-size:20px;}
+  .svc-rate-box .count{opacity:.8;font-size:13px;margin-top:8px;}
+  .btn{display:inline-block;background:#fff;color:var(--navy);padding:13px 34px;border-radius:var(--radius);font-weight:700;font-size:15px;border:1px solid transparent;transition:.2s;}
+  .btn:hover{background:var(--light);}
+  .btn.dark{background:var(--navy);color:#fff;}
+  .btn.dark:hover{background:var(--blue);}
+
+  section{padding:56px 40px;}
+  .section-title{text-align:center;color:#22303d;font-size:26px;font-weight:800;margin-bottom:8px;}
+  .section-sub{text-align:center;color:var(--grey);font-size:14px;margin-bottom:36px;}
+
+  /* ---------- Previous works ---------- */
+  .works{max-width:1100px;margin:0 auto;display:grid;gap:28px;}
+  .work-card{background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden;display:grid;grid-template-columns:1.1fr 1fr;}
+  .work-card .media{background:var(--navy);min-height:280px;position:relative;}
+  .work-card .media img,.work-card .media video{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;}
+  .work-card .media .tag{position:absolute;top:14px;left:14px;z-index:2;background:var(--navy);color:#fff;font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;padding:5px 12px;border-radius:30px;}
+  .work-card .body{padding:26px;display:flex;flex-direction:column;gap:12px;}
+  .work-card h3{color:#22303d;font-size:19px;}
+  .work-card .meta{font-size:12px;color:var(--grey);letter-spacing:.4px;}
+  .work-card .details{font-size:14px;color:var(--text);}
+  .work-card .rate-row{display:flex;align-items:center;gap:10px;margin-top:auto;padding-top:10px;border-top:1px dashed var(--line);}
+  .work-card .rate-row b{color:#22303d;}
+  .work-card .rate-row .stars{font-size:15px;}
+
+  /* ---------- Reviews per work ---------- */
+  .work-reviews{border-top:1px solid var(--line);padding-top:14px;margin-top:6px;}
+  .work-reviews h4{font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--grey);margin-bottom:10px;}
+  .mini-review{font-size:13px;background:var(--light);border-radius:6px;padding:10px 12px;margin-bottom:8px;}
+  .mini-review .stars{font-size:12px;}
+  .mini-review .who{font-size:11px;color:var(--grey);margin-top:3px;}
+  .rev-form{display:grid;gap:10px;margin-top:10px;background:#fbfcfd;border:1px dashed #cfd8e0;border-radius:6px;padding:14px;}
+  .rev-form textarea{border:1px solid #cfd8e0;border-radius:4px;padding:10px;font-size:13px;font-family:inherit;min-height:60px;resize:vertical;}
+  .rev-form .row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+  .star-input{display:flex;gap:4px;}
+  .star-input button{background:none;border:0;font-size:24px;color:#c7d0d9;padding:0 1px;transition:transform .1s;}
+  .star-input button.on{color:#e8a020;}
+  .star-input button:hover{transform:scale(1.15);}
+  .rev-form .send{background:var(--navy);color:#fff;border:0;padding:9px 22px;border-radius:4px;font-weight:700;font-size:13px;}
+  .rev-form .send:hover{background:var(--blue);}
+  .rev-name{border:1px solid #cfd8e0;border-radius:4px;padding:9px 11px;font-size:13px;font-family:inherit;min-width:150px;}
+
+  /* ---------- Booking strip ---------- */
+  .book-strip{background:var(--navy);border-radius:8px;max-width:1100px;margin:0 auto;padding:36px 40px;display:flex;align-items:center;justify-content:space-between;gap:20px;color:#fff;flex-wrap:wrap;}
+  .book-strip h2{font-size:clamp(19px,2.4vw,26px);font-weight:800;margin-bottom:6px;}
+  .book-strip p{opacity:.85;font-size:14px;}
+
+  /* ---------- Booking modal ---------- */
+  .modal-backdrop{position:fixed;inset:0;background:rgba(15,44,71,.55);display:none;align-items:center;justify-content:center;z-index:100;padding:20px;}
+  .modal-backdrop.show{display:flex;}
+  .modal{background:#fff;border-radius:8px;max-width:480px;width:100%;padding:28px;position:relative;animation:pop .18s ease-out;max-height:90vh;overflow-y:auto;}
+  @keyframes pop{from{transform:scale(.94);opacity:0;}to{transform:scale(1);opacity:1;}}
+  .modal .close{position:absolute;top:12px;right:16px;background:none;border:0;font-size:22px;color:var(--grey);}
+  .modal h3{color:var(--navy);font-size:20px;margin-bottom:16px;}
+  .modal label{display:block;font-size:13px;font-weight:700;color:#22303d;margin-bottom:5px;}
+  .modal input,.modal textarea,.modal select{width:100%;border:1px solid #cfd8e0;border-radius:4px;padding:10px 11px;font-size:13px;font-family:inherit;margin-bottom:12px;background:#fbfcfd;}
+  .modal textarea{min-height:80px;resize:vertical;}
+  .modal .submit{width:100%;background:var(--navy);color:#fff;border:0;padding:12px;border-radius:var(--radius);font-weight:700;font-size:14px;}
+  .modal .submit:hover{background:var(--blue);}
+  .upload-btn{display:inline-flex;align-items:center;gap:8px;border:1px dashed #94a3b3;background:#fbfcfd;color:#5b6b7c;border-radius:6px;padding:9px 14px;font-size:13px;font-weight:600;margin-bottom:12px;}
+  .photo-previews{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;}
+  .photo-previews .thumb{width:56px;height:56px;border-radius:6px;overflow:hidden;position:relative;border:1px solid var(--line);}
+  .photo-previews .thumb img{width:100%;height:100%;object-fit:cover;}
+  .photo-previews .thumb button{position:absolute;top:2px;right:2px;background:rgba(15,44,71,.8);color:#fff;border:0;width:17px;height:17px;border-radius:50%;font-size:10px;line-height:1;}
+
+  @media(max-width:900px){
+    .svc-hero-inner{grid-template-columns:1fr;}
+    .work-card{grid-template-columns:1fr;}
+    .work-card .media{min-height:220px;}
+    section{padding:44px 20px;}
+    header{padding:14px 20px;}
+    nav ul{display:none;}
+    .book-strip{padding:28px 22px;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="logo" href="index.html">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#173a5c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.1-2.1 2.7-2.5z"/></svg>
+    FIXPRO
+  </a>
+  <nav>
+    <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="index.html#services">Services</a></li>
+      <li><a href="dashboard.html">My Dashboard</a></li>
+      <li><a class="login-btn" href="admin.html">Admin</a></li>
+    </ul>
+  </nav>
+</header>
+
+<!-- Service hero -->
+<div class="svc-hero">
+  <div class="svc-hero-inner">
+    <div>
+      <div class="icon-big" id="svc-icon"></div>
+      <h1 id="svc-name">Service</h1>
+      <p id="svc-desc"></p>
+    </div>
+    <div class="svc-rate-box">
+      <div class="score" id="svc-score">4.8</div>
+      <div class="stars" id="svc-stars"></div>
+      <div class="count" id="svc-count"></div>
+      <div style="margin-top:18px"><button class="btn" onclick="openBooking()">Book This Service</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- Previous works -->
+<section>
+  <h2 class="section-title">Previous Works</h2>
+  <div class="section-sub">Real jobs completed by our team — browse photos, videos, details and customer reviews.</div>
+  <div class="works" id="works"></div>
+</section>
+
+<!-- Book strip -->
+<div class="book-strip">
+  <div>
+    <h2>Need this service at your place?</h2>
+    <p>Book now and get a certified technician at your door.</p>
+  </div>
+  <button class="btn" onclick="openBooking()">Book This Service</button>
+</div>
+
+<!-- Booking modal -->
+<div class="modal-backdrop" id="booking-modal">
+  <div class="modal">
+    <button class="close" onclick="closeBooking()">&times;</button>
+    <h3>Book: <span id="modal-svc-name"></span></h3>
+    <label>Full Name</label>
+    <input type="text" id="bk-name" placeholder="Your name">
+    <label>Email</label>
+    <input type="email" id="bk-email" placeholder="Email">
+    <label>Preferred Date</label>
+    <input type="date" id="bk-date">
+    <label>Photos of the Issue (optional)</label>
+    <label class="upload-btn" for="bk-photos">&#128247; Attach photos</label>
+    <input type="file" id="bk-photos" accept="image/*" multiple hidden>
+    <div class="photo-previews" id="bk-previews"></div>
+    <label>Describe the issue</label>
+    <textarea id="bk-msg" placeholder="Tell us what you need..."></textarea>
+    <button class="submit" onclick="submitBooking()">Submit Booking</button>
+  </div>
+</div>
+
+<script>
+  /* ============ Service data ============ */
+  const ICONS = {
+    plumbing:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.1-2.1 2.7-2.5z"/></svg>',
+    electrical:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 11-14h-7l1-8z"/></svg>',
+    security:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10z"/></svg>',
+    maintenance:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg>',
+    custom:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>'
+  };
+  const VIDEO = 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4';
+  const SERVICES = {
+    plumbing:{
+      name:'Plumbing Services',
+      desc:'Leaks, pipe replacement, bathroom fittings and full plumbing repairs by certified professionals.',
+      score:'4.9', count:'Based on 128 reviews',
+      works:[
+        {type:'img', tag:'After', src:'https://images.unsplash.com/photo-1585704032915-c3400ca199e7?auto=format&fit=crop&w=900&q=70', title:'Bathroom Pipe Replacement', date:'Sep 14, 2026', details:'Complete replacement of corroded copper pipes in a 2-bathroom apartment. Pressure tested and certified leak-free.', rating:5.0,
+          reviews:[{n:'Sarah M.', r:5, t:'Same-day fix, zero mess left behind!'}]},
+        {type:'vid', tag:'Process', src:VIDEO, title:'Kitchen Sink Reinstallation', date:'Aug 22, 2026', details:'Full disassembly and reinstall of a double-bowl kitchen sink with new trap and supply lines.', rating:4.8,
+          reviews:[{n:'Peter N.', r:5, t:'Quick and professional work.'},{n:'Linda C.', r:4, t:'Good job, slightly late arrival.'}]},
+        {type:'img', tag:'Before / After', src:'https://images.unsplash.com/photo-1632759145351-1d592919f522?auto=format&fit=crop&w=900&q=70', title:'Water Heater Repair', date:'Jul 30, 2026', details:'Diagnosed and repaired a faulty thermostat on a 50-gallon water heater, restoring full hot water within 2 hours.', rating:4.7,
+          reviews:[]}
+      ]
+    },
+    electrical:{
+      name:'Electrical',
+      desc:'Wiring, lighting installations, safety inspections and emergency electrical repairs.',
+      score:'4.8', count:'Based on 96 reviews',
+      works:[
+        {type:'img', tag:'After', src:'https://images.unsplash.com/photo-1621905252507-b35492cc74b4?auto=format&fit=crop&w=900&q=70', title:'Full Kitchen Rewiring', date:'Sep 14, 2026', details:'Complete rewiring of kitchen circuits to code, 6 new outlets installed and breaker panel upgraded.', rating:5.0,
+          reviews:[{n:'David K.', r:5, t:'Rewired the whole kitchen safely and fast.'}]},
+        {type:'vid', tag:'Process', src:VIDEO, title:'LED Lighting Upgrade', date:'Aug 10, 2026', details:'Whole-home LED conversion — 40 fixtures replaced, cutting energy consumption by ~60%.', rating:4.8,
+          reviews:[{n:'Omar F.', r:5, t:'House looks amazing at night now.'}]}
+      ]
+    },
+    security:{
+      name:'Security',
+      desc:'CCTV installation, smart locks, alarm systems and full home security solutions.',
+      score:'4.7', count:'Based on 74 reviews',
+      works:[
+        {type:'img', tag:'After', src:'https://images.unsplash.com/photo-1557324232-b8917d3c3dcb?auto=format&fit=crop&w=900&q=70', title:'4-Camera CCTV Installation', date:'Oct 9, 2026', details:'Full HD camera system with night vision, remote viewing app setup and 30-day cloud recording configured.', rating:4.8,
+          reviews:[{n:'Amara O.', r:4, t:'Clean install, took a bit longer than planned.'}]},
+        {type:'img', tag:'After', src:'https://images.unsplash.com/photo-1558002038-1055907df827?auto=format&fit=crop&w=900&q=70', title:'Smart Lock + Alarm System', date:'Sep 2, 2026', details:'Installed fingerprint smart locks on 3 doors plus a connected alarm system with mobile alerts.', rating:4.6,
+          reviews:[{n:'Rita S.', r:5, t:'Feel much safer now, great support.'}]}
+      ]
+    },
+    maintenance:{
+      name:'General Maintenance',
+      desc:'Repairs, installations, painting and everything your home needs to stay in perfect shape.',
+      score:'4.8', count:'Based on 110 reviews',
+      works:[
+        {type:'img', tag:'Before / After', src:'https://images.unsplash.com/photo-1581244277943-fe4a9c777189?auto=format&fit=crop&w=900&q=70', title:'Drywall Repair & Painting', date:'Oct 1, 2026', details:'Crack repair, skim coating and full repaint of a living room wall — matched to the existing color perfectly.', rating:4.9,
+          reviews:[{n:'Alex M.', r:5, t:'You cannot even tell there was damage.'}]},
+        {type:'vid', tag:'Process', src:VIDEO, title:'Deck Restoration', date:'Aug 28, 2026', details:'Sanding, sealing and staining of a 40m2 wooden deck — weatherproofed for the coming winter.', rating:4.7,
+          reviews:[{n:'Hassan B.', r:5, t:'Deck looks brand new.'}]}
+      ]
+    }
+  };
+
+  /* ============ Resolve current service ============ */
+  const params = new URLSearchParams(location.search);
+  let svcId = params.get('s') || 'plumbing';
+  let svc = SERVICES[svcId];
+  if(!svc){
+    let extra = [];
+    try{ extra = JSON.parse(localStorage.getItem('fp_services') || '[]'); }catch(e){}
+    const custom = extra.find(s => s.id === svcId);
+    if(custom){
+      svc = {name:custom.name, desc:custom.desc, score:'New', count:'Be the first to review', works:[]};
+    } else {
+      svc = SERVICES.plumbing; svcId = 'plumbing';
+    }
+  }
+  document.title = 'FIXPRO — ' + svc.name;
+  document.getElementById('svc-icon').innerHTML = ICONS[svcId] || ICONS.custom;
+  document.getElementById('svc-name').textContent = svc.name;
+  document.getElementById('svc-desc').textContent = svc.desc;
+  document.getElementById('svc-score').textContent = svc.score;
+  document.getElementById('svc-stars').innerHTML = svc.score === 'New' ? '' : '&#9733;&#9733;&#9733;&#9733;&#9734;';
+  document.getElementById('svc-count').textContent = svc.count;
+  document.getElementById('modal-svc-name').textContent = svc.name;
+
+  /* ============ Render previous works ============ */
+  function starStr(r){
+    let out = '';
+    for(let i=1;i<=5;i++) out += i <= Math.round(r) ? '&#9733;' : '&#9734;';
+    return out;
+  }
+  function getStoredReviews(w){
+    const all = JSON.parse(localStorage.getItem('fp_reviews') || '[]');
+    return all.filter(r => r.service === svcId && r.work === w);
+  }
+  function renderWorks(){
+    const box = document.getElementById('works');
+    box.innerHTML = '';
+    if(!svc.works.length){
+      box.innerHTML = '<div style="text-align:center;color:var(--grey);padding:40px;font-size:14px">No previous works published for this service yet. <a href="index.html#request" style="color:var(--navy);font-weight:700">Be our first client &rarr;</a></div>';
+      return;
+    }
+    svc.works.forEach((w,i) => {
+      const stored = getStoredReviews(i);
+      let revsHtml = '';
+      w.reviews.concat(stored).forEach(r => {
+        revsHtml += '<div class="mini-review"><span class="stars">' + starStr(r.r) + '</span><div>' + r.t + '</div><div class="who">— ' + r.n + '</div></div>';
+      });
+      const media = w.type === 'vid'
+        ? '<video src="' + w.src + '" controls muted></video>'
+        : '<img src="' + w.src + '" alt="' + w.title + '">';
+      box.insertAdjacentHTML('beforeend',
+        '<div class="work-card">' +
+          '<div class="media"><span class="tag">' + w.tag + '</span>' + media + '</div>' +
+          '<div class="body">' +
+            '<h3>' + w.title + '</h3>' +
+            '<div class="meta">Completed ' + w.date + '</div>' +
+            '<div class="details">' + w.details + '</div>' +
+            '<div class="rate-row"><span class="stars">' + starStr(w.rating) + '</span><b>' + w.rating.toFixed(1) + '</b></div>' +
+            '<div class="work-reviews"><h4>Rate &amp; Review this work</h4>' + revsHtml +
+              '<div class="rev-form" data-work="' + i + '">' +
+                '<div class="row"><div class="star-input">' +
+                  [1,2,3,4,5].map(v => '<button type="button" data-v="' + v + '">&#9733;</button>').join('') +
+                '</div><input class="rev-name" placeholder="Your name"></div>' +
+                '<textarea placeholder="Share your experience with this job..."></textarea>' +
+                '<div class="row"><span style="font-size:12px;color:var(--grey)">Your review will appear here and in the admin dashboard.</span>' +
+                '<button class="send" onclick="submitReview(this)">Post Review</button></div>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>');
+    });
+    /* star input wiring */
+    box.querySelectorAll('.rev-form').forEach(form => {
+      let val = 0;
+      form.querySelectorAll('.star-input button').forEach(b => b.addEventListener('click', () => {
+        val = +b.dataset.v;
+        form.dataset.rating = val;
+        form.querySelectorAll('.star-input button').forEach(x => x.classList.toggle('on', +x.dataset.v <= val));
+      }));
+    });
+  }
+  renderWorks();
+
+  function submitReview(btn){
+    const form = btn.closest('.rev-form');
+    const text = form.querySelector('textarea').value.trim();
+    const name = form.querySelector('.rev-name').value.trim() || 'Anonymous';
+    const r = +form.dataset.rating || 0;
+    if(!r){ alert('Please select a star rating first'); return; }
+    if(!text){ alert('Please write a short review'); return; }
+    const all = JSON.parse(localStorage.getItem('fp_reviews') || '[]');
+    all.push({service:svcId, work:+form.dataset.work, n:name, r:r, t:text, date:new Date().toISOString().slice(0,10), source:'service-page'});
+    localStorage.setItem('fp_reviews', JSON.stringify(all));
+    renderWorks();
+    alert('Thanks ' + name + '! Your review has been posted.');
+  }
+
+  /* ============ Booking modal with photos ============ */
+  let bkPhotos = [];
+  function openBooking(){ document.getElementById('booking-modal').classList.add('show'); }
+  function closeBooking(){ document.getElementById('booking-modal').classList.remove('show'); }
+  document.getElementById('booking-modal').addEventListener('click', e => { if(e.target.id==='booking-modal') closeBooking(); });
+  document.getElementById('bk-photos').addEventListener('change', e => {
+    [...e.target.files].forEach(f => {
+      const rd = new FileReader();
+      rd.onload = ev => { bkPhotos.push(ev.target.result); renderBkPhotos(); };
+      rd.readAsDataURL(f);
+    });
+    e.target.value = '';
+  });
+  function renderBkPhotos(){
+    const box = document.getElementById('bk-previews');
+    box.innerHTML = '';
+    bkPhotos.forEach((p,i) => box.insertAdjacentHTML('beforeend',
+      '<div class="thumb"><img src="' + p + '"><button onclick="bkPhotos.splice(' + i + ',1);renderBkPhotos()">&times;</button></div>'));
+  }
+  function submitBooking(){
+    const bookings = JSON.parse(localStorage.getItem('fp_bookings') || '[]');
+    bookings.push({
+      id:'#FP-' + (2045 + bookings.length),
+      client:document.getElementById('bk-name').value || 'Website Visitor',
+      service:svc.name,
+      date:document.getElementById('bk-date').value || new Date().toISOString().slice(0,10),
+      message:document.getElementById('bk-msg').value,
+      photos:bkPhotos.length,
+      status:'Under Review'
+    });
+    localStorage.setItem('fp_bookings', JSON.stringify(bookings));
+    closeBooking();
+    alert('Booking sent! Reference ' + bookings[bookings.length-1].id + (bkPhotos.length ? ' (' + bkPhotos.length + ' photo(s) attached)' : ''));
+    bkPhotos = []; renderBkPhotos();
+  }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FIXPRO — Expert Home Maintenance &amp; Repair</title>
+<style>
+  :root{
+    --navy:#173a5c; --navy-dark:#0f2c47; --blue:#1e4a73;
+    --grey:#6b7a8d; --light:#f4f6f8; --line:#e2e8ee;
+    --text:#3d4a58; --white:#fff; --radius:6px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:var(--text);background:var(--white);line-height:1.55;}
+  a{text-decoration:none;color:inherit;}
+  button{font-family:inherit;cursor:pointer;}
+
+  .topbar{background:var(--navy);color:#fff;text-align:center;padding:14px 16px;font-size:clamp(20px,3vw,34px);font-weight:700;letter-spacing:.5px;}
+
+  header{display:flex;align-items:center;justify-content:space-between;padding:18px 40px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:50;}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;color:var(--navy);letter-spacing:1px;}
+  .logo svg{width:34px;height:34px;flex:none;}
+  nav ul{display:flex;gap:34px;list-style:none;align-items:center;}
+  nav a{font-size:15px;font-weight:600;color:#33404d;transition:color .2s;}
+  nav a:hover{color:var(--navy);}
+  .login-btn{border:1px solid var(--navy);color:var(--navy);padding:7px 20px;border-radius:var(--radius);font-weight:700;font-size:14px;transition:.2s;}
+  .login-btn:hover{background:var(--navy);color:#fff;}
+  .hamburger{display:none;background:none;border:0;font-size:26px;color:var(--navy);}
+
+  /* ---------- Hero slideshow ---------- */
+  .hero{display:grid;grid-template-columns:1fr 1.1fr;background:#fff;}
+  .hero-text{background:var(--navy);color:#fff;padding:80px 60px;display:flex;flex-direction:column;justify-content:center;gap:28px;}
+  .hero-text h1{font-size:clamp(32px,4.5vw,56px);line-height:1.15;font-weight:800;max-width:12ch;}
+  .btn{display:inline-block;width:fit-content;background:var(--blue);color:#fff;padding:13px 34px;border-radius:var(--radius);font-weight:700;font-size:15px;letter-spacing:.4px;border:1px solid transparent;transition:.2s;cursor:pointer;}
+  .btn:hover{background:var(--white);color:var(--navy);border-color:var(--white);}
+  .btn-outline{background:transparent;border-color:#fff;}
+  .btn-outline:hover{background:#fff;color:var(--navy);}
+  .hero-img{position:relative;min-height:440px;overflow:hidden;background:var(--blue);}
+  .slide{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity 1.4s ease-in-out;}
+  .slide.current{opacity:1;}
+  .hero-caption{position:absolute;left:30px;bottom:26px;z-index:5;color:#fff;font-size:13px;opacity:.9;text-shadow:0 1px 4px rgba(0,0,0,.5);}
+  .dots{position:absolute;right:26px;bottom:26px;z-index:5;display:flex;gap:8px;}
+  .dots span{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.45);cursor:pointer;transition:.3s;}
+  .dots span.on{background:#fff;transform:scale(1.25);}
+
+  /* ---------- Ad ---------- */
+  .ad-wrap{background:var(--light);padding:26px 40px;}
+  button.ad-add{display:block;margin:0 auto 12px;background:transparent;border:1px dashed #94a3b3;border-radius:6px;padding:8px 22px;font-size:15px;font-weight:700;color:#5b6b7c;letter-spacing:.5px;transition:.2s;}
+  button.ad-add:hover{border-color:var(--navy);color:var(--navy);background:#eaf1f7;}
+  .ad{display:flex;align-items:center;justify-content:space-between;gap:20px;background:linear-gradient(90deg,#1a3a5b,#2b5a86 60%,#1a3a5b);border:2px solid #c9a24b;color:#fff;padding:22px 40px;flex-wrap:wrap;}
+  .ad .icon{font-size:34px;}
+  .ad h3{font-size:20px;line-height:1.2;color:#f3d488;text-transform:uppercase;letter-spacing:1px;}
+  .ad h2{font-size:26px;font-weight:800;letter-spacing:2px;text-transform:uppercase;}
+  .ad .reserve{background:#e0a52e;color:#1a2430;border:0;padding:10px 24px;font-weight:800;border-radius:4px;letter-spacing:.5px;font-size:14px;transition:.2s;}
+  .ad .reserve:hover{background:#f3c04f;}
+
+  section{padding:64px 40px;}
+  .section-title{text-align:center;color:#22303d;font-size:28px;font-weight:800;margin-bottom:36px;letter-spacing:.5px;}
+
+  /* ---------- Services ---------- */
+  .services-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;max-width:1200px;margin:0 auto;}
+  .service-card{border:1px solid var(--line);border-radius:var(--radius);padding:26px 22px;background:#fff;transition:box-shadow .2s,transform .2s;display:flex;flex-direction:column;}
+  .service-card:hover{box-shadow:0 8px 24px rgba(23,58,92,.14);transform:translateY(-4px);}
+  .service-card .icon{width:52px;height:52px;border-radius:10px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;margin-bottom:16px;}
+  .service-card .icon svg{width:26px;height:26px;}
+  .service-card h3{color:#22303d;font-size:18px;margin-bottom:8px;}
+  .service-card p{font-size:14px;color:var(--grey);flex:1;}
+  .service-card .go{margin-top:16px;font-size:13px;font-weight:800;color:var(--navy);letter-spacing:.5px;}
+  .service-card .go::after{content:' \2192';margin-left:6px;}
+
+  /* ---------- Request ---------- */
+  .request{background:var(--light);}
+  .request-inner{display:grid;grid-template-columns:1fr 1fr;gap:50px;max-width:1100px;margin:0 auto;align-items:center;}
+  .request-copy h2{color:var(--navy);font-size:30px;font-weight:800;margin-bottom:16px;line-height:1.2;}
+  .request-copy p{color:var(--grey);font-size:15px;margin-bottom:24px;max-width:42ch;}
+  form.service-form{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:28px;display:grid;gap:14px;}
+  form.service-form label{font-size:13px;font-weight:700;color:#22303d;}
+  form.service-form input,form.service-form select,form.service-form textarea{width:100%;border:1px solid #cfd8e0;border-radius:4px;padding:11px 12px;font-size:14px;font-family:inherit;color:var(--text);background:#fbfcfd;}
+  form.service-form input:focus,form.service-form select:focus,form.service-form textarea:focus{outline:2px solid var(--navy);}
+  form.service-form textarea{resize:vertical;min-height:90px;}
+  form.service-form .submit{justify-self:start;background:var(--navy);color:#fff;border:0;padding:12px 34px;border-radius:var(--radius);font-weight:700;font-size:15px;}
+  form.service-form .submit:hover{background:var(--blue);}
+  .photo-previews{display:flex;gap:10px;flex-wrap:wrap;}
+  .photo-previews .thumb{width:64px;height:64px;border-radius:6px;overflow:hidden;position:relative;border:1px solid var(--line);}
+  .photo-previews .thumb img{width:100%;height:100%;object-fit:cover;}
+  .photo-previews .thumb button{position:absolute;top:2px;right:2px;background:rgba(15,44,71,.8);color:#fff;border:0;width:18px;height:18px;border-radius:50%;font-size:11px;line-height:1;}
+  .upload-btn{display:inline-flex;align-items:center;gap:8px;border:1px dashed #94a3b3;background:#fbfcfd;color:#5b6b7c;border-radius:6px;padding:10px 16px;font-size:13px;font-weight:600;transition:.2s;width:fit-content;}
+  .upload-btn:hover{border-color:var(--navy);color:var(--navy);}
+
+  /* ---------- Gallery / reviews / about ---------- */
+  .gallery{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:1100px;margin:0 auto;}
+  .gallery figure{position:relative;border-radius:var(--radius);overflow:hidden;min-height:240px;display:flex;align-items:flex-end;background-size:cover;background-position:center;}
+  .gallery figcaption{position:absolute;left:0;bottom:0;background:var(--navy);color:#fff;padding:8px 18px;font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;}
+  .about{background:var(--light);text-align:center;}
+  .about p{max-width:72ch;margin:0 auto;color:var(--grey);font-size:16px;}
+  .reviews-summary{display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:40px;flex-wrap:wrap;}
+  .reviews-summary .score{font-size:52px;font-weight:800;color:var(--navy);line-height:1;}
+  .stars{color:#e8a020;font-size:22px;letter-spacing:2px;}
+  .reviews-summary .count{color:var(--grey);font-size:14px;}
+  .reviews-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;max-width:1200px;margin:0 auto;}
+  .review-card{border:1px solid var(--line);border-radius:var(--radius);padding:24px;background:#fff;display:flex;flex-direction:column;gap:12px;transition:box-shadow .2s,transform .2s;}
+  .review-card:hover{box-shadow:0 8px 24px rgba(23,58,92,.14);transform:translateY(-4px);}
+  .review-card .stars{font-size:16px;}
+  .review-card p{font-size:14px;flex:1;}
+  .reviewer{display:flex;align-items:center;gap:12px;}
+  .reviewer .avatar{width:42px;height:42px;border-radius:50%;background:var(--navy);color:#fff;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;}
+  .reviewer .name{font-weight:700;color:#22303d;font-size:14px;}
+  .reviewer .meta{font-size:12px;color:var(--grey);}
+  .verified{font-size:11px;color:#1d7a3e;font-weight:700;letter-spacing:.5px;}
+
+  footer{background:var(--navy-dark);color:#cdd9e4;padding:50px 40px 30px;}
+  .footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:40px;max-width:1200px;margin:0 auto 30px;}
+  footer h4{color:#fff;font-size:16px;margin-bottom:14px;letter-spacing:.5px;}
+  footer ul{list-style:none;display:grid;gap:8px;font-size:14px;}
+  footer a:hover{color:#fff;}
+  .footer-bottom{border-top:1px solid rgba(255,255,255,.15);padding-top:20px;text-align:center;font-size:13px;color:#8fa3b5;max-width:1200px;margin:0 auto;}
+
+  @media(max-width:960px){
+    .hero{grid-template-columns:1fr;}
+    .hero-text{padding:56px 32px;}
+    .services-grid{grid-template-columns:repeat(2,1fr);}
+    .request-inner{grid-template-columns:1fr;}
+    .footer-grid{grid-template-columns:1fr 1fr;}
+  }
+  @media(max-width:640px){
+    header{padding:14px 20px;}
+    nav ul{display:none;}
+    .hamburger{display:block;}
+    nav.open ul{display:flex;flex-direction:column;gap:18px;position:absolute;top:100%;left:0;right:0;background:#fff;padding:24px;border-bottom:1px solid var(--line);}
+    section{padding:48px 20px;}
+    .services-grid{grid-template-columns:1fr;}
+    .gallery{grid-template-columns:1fr;}
+    .footer-grid{grid-template-columns:1fr;}
+    .reviews-grid{grid-template-columns:1fr;}
+    .ad{padding:18px 22px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">The Trusted Professional <span style="font-weight:400">(Blue &amp; Grey)</span></div>
+
+<header>
+  <a class="logo" href="#">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#173a5c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.1-2.1 2.7-2.5z"/></svg>
+    FIXPRO
+  </a>
+  <nav id="nav">
+    <ul>
+      <li><a href="#services">Services</a></li>
+      <li><a href="#reviews">Reviews</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#request">Contact</a></li>
+      <li><a href="dashboard.html">My Dashboard</a></li>
+      <li><a class="login-btn" href="admin.html">Admin</a></li>
+    </ul>
+  </nav>
+  <button class="hamburger" onclick="document.getElementById('nav').classList.toggle('open')">&#9776;</button>
+</header>
+
+<!-- Hero with auto-changing slideshow -->
+<div class="hero">
+  <div class="hero-text">
+    <h1>Expert Home Maintenance &amp; Repair.</h1>
+    <a class="btn btn-outline" href="#request">Book a Service</a>
+  </div>
+  <div class="hero-img" id="hero-slides">
+    <div class="hero-caption">Our certified technicians at your door — fast, friendly, and professional.</div>
+    <div class="dots" id="hero-dots"></div>
+  </div>
+</div>
+
+<!-- Ad space -->
+<div class="ad-wrap">
+  <button class="ad-add" onclick="alert('Contact us to place your advertisement here!')">AD SPACE &mdash; Click to add your advertisement</button>
+  <div class="ad">
+    <div style="display:flex;align-items:center;gap:14px">
+      <span class="icon">&#128296;</span>
+      <div><h3>Hypohot<br>Hardware Supplier</h3></div>
+    </div>
+    <h2>Hardware Supplier</h2>
+    <button class="reserve" onclick="alert('Reserved!')">Reserve Now</button>
+  </div>
+</div>
+
+<!-- Services (rendered from data + admin-added services) -->
+<section id="services">
+  <h2 class="section-title">Our Services</h2>
+  <div class="services-grid" id="services-grid"></div>
+</section>
+
+<!-- Booking request with photo upload -->
+<section class="request" id="request">
+  <div class="request-inner">
+    <div class="request-copy">
+      <h2>Expert Home Maintenance &amp; Repair. No siere.</h2>
+      <p>Fill out the service request form, attach photos of the issue, and our team will get back to you within 24 hours.</p>
+      <a class="btn" href="#" style="background:var(--navy)">Book a Service</a>
+    </div>
+    <form class="service-form" id="booking-form">
+      <div>
+        <label for="fname">First Name</label>
+        <input id="fname" type="text" placeholder="First Name" required>
+      </div>
+      <div>
+        <label for="lname">Last Name</label>
+        <input id="lname" type="text" placeholder="Last Name" required>
+      </div>
+      <div>
+        <label for="bemail">Email</label>
+        <input id="bemail" type="email" placeholder="Email" required>
+      </div>
+      <div>
+        <label for="bservice">Service Needed</label>
+        <select id="bservice" required></select>
+      </div>
+      <div>
+        <label>Photos of the Issue (optional)</label>
+        <label class="upload-btn" for="booking-photos">&#128247; Attach photos</label>
+        <input type="file" id="booking-photos" accept="image/*" multiple hidden>
+        <div class="photo-previews" id="booking-previews" style="margin-top:10px"></div>
+      </div>
+      <div>
+        <label for="message">Message</label>
+        <textarea id="message" placeholder="Describe the issue..." required></textarea>
+      </div>
+      <button class="submit" type="submit">Service Request</button>
+    </form>
+  </div>
+</section>
+
+<!-- Gallery -->
+<section>
+  <h2 class="section-title">Previous Work</h2>
+  <div class="gallery">
+    <figure style="background-image:linear-gradient(180deg,rgba(15,44,71,.15),rgba(15,44,71,.55)),url('https://images.unsplash.com/photo-1585704032915-c3400ca199e7?auto=format&fit=crop&w=900&q=70')"><figcaption>Before</figcaption></figure>
+    <figure style="background-image:linear-gradient(180deg,rgba(15,44,71,.15),rgba(15,44,71,.45)),url('https://images.unsplash.com/photo-1557324232-b8917d3c3dcb?auto=format&fit=crop&w=900&q=70')"><figcaption>After</figcaption></figure>
+    <figure style="background-image:linear-gradient(180deg,rgba(15,44,71,.15),rgba(15,44,71,.5)),url('https://images.unsplash.com/photo-1621905252507-b35492cc74b4?auto=format&fit=crop&w=900&q=70')"><figcaption>Before</figcaption></figure>
+    <figure style="background-image:linear-gradient(180deg,rgba(15,44,71,.15),rgba(15,44,71,.45)),url('https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&w=900&q=70')"><figcaption>After</figcaption></figure>
+  </div>
+</section>
+
+<!-- Reviews -->
+<section id="reviews">
+  <h2 class="section-title">Rates &amp; Reviews</h2>
+  <div class="reviews-summary">
+    <span class="score">4.8</span>
+    <div>
+      <div class="stars">&#9733;&#9733;&#9733;&#9733;&#9734;</div>
+      <div class="count">Based on 320+ verified customer reviews</div>
+    </div>
+  </div>
+  <div class="reviews-grid">
+    <div class="review-card">
+      <div class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+      <p>"FIXPRO fixed our leaking pipes the same day we called. Professional, punctual and very fairly priced. Highly recommended!"</p>
+      <div class="reviewer"><div class="avatar">SM</div><div><div class="name">Sarah Mitchell</div><div class="meta">Plumbing Service &middot; 2 weeks ago</div></div></div>
+      <div class="verified">&#10004; Verified Customer</div>
+    </div>
+    <div class="review-card">
+      <div class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+      <p>"The electrician rewired our entire kitchen quickly and safely. Great communication from booking to completion."</p>
+      <div class="reviewer"><div class="avatar">DK</div><div><div class="name">David Kimani</div><div class="meta">Electrical &middot; 1 month ago</div></div></div>
+      <div class="verified">&#10004; Verified Customer</div>
+    </div>
+    <div class="review-card">
+      <div class="stars">&#9733;&#9733;&#9733;&#9733;&#9734;</div>
+      <p>"CCTV installation was clean and tidy. Took a little longer than expected, but the quality of work was excellent."</p>
+      <div class="reviewer"><div class="avatar">AO</div><div><div class="name">Amara Osei</div><div class="meta">Security &middot; 1 month ago</div></div></div>
+      <div class="verified">&#10004; Verified Customer</div>
+    </div>
+  </div>
+</section>
+
+<!-- About -->
+<section class="about" id="about">
+  <h2 class="section-title">About Us</h2>
+  <p>Vivl Lus cantas te cernminastr our rulidility ad lo corrseyvo wiliduuilitv ad ralibioily aud
+  yvellity and quality. Wia cord ne comedo monikoremy aud ware conseditem auscipitem conserily
+  nei denwis potrosso a toitty and senility.</p>
+</section>
+
+<footer>
+  <div class="footer-grid">
+    <div>
+      <h4>FIXPRO</h4>
+      <ul>
+        <li>Email: contact@fixpro.com</li>
+        <li>Whatsapp: +1234567890</li>
+        <li>Mon&ndash;Sat: 8:00 &ndash; 18:00</li>
+      </ul>
+    </div>
+    <div>
+      <h4>Quick Links</h4>
+      <ul>
+        <li><a href="#services">Services</a></li>
+        <li><a href="#reviews">Reviews</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#request">Contact</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Social Us</h4>
+      <ul>
+        <li><a href="#">Instagram</a></li>
+        <li><a href="#">Facebook</a></li>
+        <li><a href="#">X / Twitter</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">&copy; 2026 FIXPRO. All rights reserved.</div>
+</footer>
+
+<script>
+  /* ============ HERO SLIDESHOW ============ */
+  const HERO_IMGS = [
+    'https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=1200&q=70',
+    'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=1200&q=70',
+    'https://images.unsplash.com/photo-1581244277943-fe4a9c777189?auto=format&fit=crop&w=1200&q=70',
+    'https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=1200&q=70'
+  ];
+  const slidesBox = document.getElementById('hero-slides');
+  const dotsBox = document.getElementById('hero-dots');
+  HERO_IMGS.forEach((src,i) => {
+    const s = document.createElement('div');
+    s.className = 'slide' + (i===0 ? ' current' : '');
+    s.style.backgroundImage = "url('" + src + "')";
+    slidesBox.insertBefore(s, slidesBox.firstChild);
+    const d = document.createElement('span');
+    if(i===0) d.classList.add('on');
+    d.addEventListener('click', () => goSlide(i));
+    dotsBox.appendChild(d);
+  });
+  let cur = 0, heroTimer = setInterval(() => goSlide((cur+1)%HERO_IMGS.length), 5000);
+  function goSlide(i){
+    cur = i;
+    slidesBox.querySelectorAll('.slide').forEach((s,k) => s.classList.toggle('current', k === HERO_IMGS.length-1-i));
+    dotsBox.querySelectorAll('span').forEach((d,k) => d.classList.toggle('on', k===i));
+  }
+
+  /* ============ SERVICES (defaults + admin-added from localStorage) ============ */
+  const ICONS = {
+    plumbing:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.1-2.1 2.7-2.5z"/></svg>',
+    electrical:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 11-14h-7l1-8z"/></svg>',
+    security:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10z"/></svg>',
+    maintenance:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg>',
+    custom:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>'
+  };
+  const DEFAULT_SERVICES = [
+    {id:'plumbing', name:'Plumbing Services', desc:'Leaks, pipe replacement, bathroom fittings and full plumbing repairs by certified professionals.'},
+    {id:'electrical', name:'Electrical', desc:'Wiring, lighting installations, safety inspections and emergency electrical repairs.'},
+    {id:'security', name:'Security', desc:'CCTV installation, smart locks, alarm systems and full home security solutions.'},
+    {id:'maintenance', name:'General Maintenance', desc:'Repairs, installations, painting and everything your home needs to stay in perfect shape.'}
+  ];
+  function getServices(){
+    let extra = [];
+    try{ extra = JSON.parse(localStorage.getItem('fp_services') || '[]'); }catch(e){}
+    return DEFAULT_SERVICES.concat(extra);
+  }
+  function renderServices(){
+    const grid = document.getElementById('services-grid');
+    const sel = document.getElementById('bservice');
+    grid.innerHTML = '';
+    getServices().forEach(s => {
+      grid.insertAdjacentHTML('beforeend',
+        '<a class="service-card" href="service.html?s=' + encodeURIComponent(s.id) + '">' +
+        '<div class="icon">' + (ICONS[s.id] || ICONS.custom) + '</div>' +
+        '<h3>' + s.name + '</h3><p>' + s.desc + '</p>' +
+        '<span class="go">View service &amp; previous works</span></a>');
+      sel.insertAdjacentHTML('beforeend', '<option value="' + s.id + '">' + s.name + '</option>');
+    });
+  }
+  renderServices();
+
+  /* ============ BOOKING PHOTO ATTACHMENTS ============ */
+  let bookingPhotos = [];
+  document.getElementById('booking-photos').addEventListener('change', e => {
+    [...e.target.files].forEach(f => {
+      const r = new FileReader();
+      r.onload = ev => { bookingPhotos.push(ev.target.result); renderBookingPhotos(); };
+      r.readAsDataURL(f);
+    });
+    e.target.value = '';
+  });
+  function renderBookingPhotos(){
+    const box = document.getElementById('booking-previews');
+    box.innerHTML = '';
+    bookingPhotos.forEach((p,i) => {
+      box.insertAdjacentHTML('beforeend',
+        '<div class="thumb"><img src="' + p + '"><button type="button" onclick="bookingPhotos.splice(' + i + ',1);renderBookingPhotos()">&times;</button></div>');
+    });
+  }
+  document.getElementById('booking-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const bookings = JSON.parse(localStorage.getItem('fp_bookings') || '[]');
+    bookings.push({
+      id: '#FP-' + (2045 + bookings.length),
+      client: document.getElementById('fname').value + ' ' + document.getElementById('lname').value,
+      service: document.getElementById('bservice').selectedOptions[0].text,
+      date: new Date().toISOString().slice(0,10),
+      message: document.getElementById('message').value,
+      photos: bookingPhotos.length,
+      status: 'Under Review'
+    });
+    localStorage.setItem('fp_bookings', JSON.stringify(bookings));
+    alert('Service request sent! Reference ' + bookings[bookings.length-1].id + (bookingPhotos.length ? ' (' + bookingPhotos.length + ' photo(s) attached)' : ''));
+    e.target.reset(); bookingPhotos = []; renderBookingPhotos();
+  });
+</script>
+
+</body>
+</html>
