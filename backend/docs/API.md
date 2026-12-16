@@ -17,3 +17,48 @@ Base `/api/v1/`. JSON except Django's default CSRF error page. GET requests are 
 | GET auth/access/manager/ | same structure | Manager permission |
 
 Superusers can pass all permission checks. 400 validation/invalid or expired code, 403 access/CSRF denied, 409 already signed in, 429 rate/cooldown, 503 OTP provider unavailable. Malformed fields can have field-level errors. `auth/me/` never exposes a password or OTP digest. Staff roles are not accepted as request parameters. OTP issue doesn't create an account; verify does so only after a valid code. The API does not support phone changes at this stage.
+
+
+## Stage 2 endpoints (base `/api/v1/`)
+
+| Method | Path | Access / response |
+|---|---|---|
+| GET | `/services/` | Public published services, paginated |
+| GET | `/services/{slug}/` | Public published service |
+| GET | `/services/{slug}/cover/` | Published JPEG cover |
+| POST | `/bookings/` | Guest or customer; 201, requires CSRF |
+| GET | `/bookings/` | Customer's own bookings, paginated |
+| GET | `/bookings/{id}/` | Owner only |
+| GET | `/bookings/{id}/history/` | Owner only |
+| POST | `/bookings/{id}/cancel/` | Owner, Under Review only |
+| GET | `/bookings/attachments/{id}/` | Owner or manager; private JPEG download |
+| GET / POST | `/staff/services/` | Manager; list/create |
+| GET / PATCH | `/staff/services/{id}/` | Manager; read/edit |
+| GET | `/staff/bookings/` | Manager; all bookings, paginated |
+| GET | `/staff/bookings/{id}/` | Manager |
+| GET | `/staff/bookings/{id}/history/` | Manager, includes actor ID |
+| POST | `/staff/bookings/{id}/transition/` | Manager; allowed status transition |
+| POST | `/staff/bookings/{id}/schedule/` | Manager; set or clear appointment |
+
+Unsafe requests require a CSRF cookie plus `X-CSRFToken` fetched from `/auth/csrf/` on the same origin. Authenticate via OTP session; never submit `customer_id` or `status` in booking creation.
+
+Example JSON booking:
+
+```json
+{
+  "service_id": 1,
+  "customer_name": "Test Customer",
+  "contact_phone": "+201001234567",
+  "contact_email": "",
+  "address": "Test address",
+  "description": "Leaking kitchen pipe"
+}
+```
+
+An optional `preferred_date` is `YYYY-MM-DD`. For attachments send `multipart/form-data` with these same fields and repeated `images` file fields. Omit empty preferred date. The guest response contains `reference`, `status`, and `status_label` only. Registered response contains the full owned booking.
+
+Lists return `{count,next,previous,results}`. Query `page` (1-based), `page_size` (default 20, max 100). Booking filters: `status=under_review|processing|finished|canceled`; staff additionally `guest=true|false`, `search=<reference,name,phone,service>`. Always use same-origin relative URLs when paginating; Next.js is the public gateway.
+
+Status transition body: `{"status":"processing","reason":"Approved"}`. Cancel body: `{"reason":"Optional"}`. Scheduling body: `{"scheduled_at":"2027-01-15T10:00:00Z"}` or `{"scheduled_at":null}` to clear. Staff service body: name, slug, short_description, description, optional icon_key, display_order, is_published, optional multipart cover_image.
+
+Common responses: 400 invalid inputs, 403 unauthorized or CSRF, 404 missing/not owned, 409 disallowed workflow, 429 booking throttle. These examples are a proposed contract from the source, not captured runtime responses.

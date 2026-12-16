@@ -1,17 +1,12 @@
-# Stage 1 verification record
+# Stage 2 authoring verification
 
-Status: **blocked / NOT ACCEPTED**. Do not begin Stage 2.
+- Python unit suite: 14/14 passed (5 original OTP, 3 booking workflow including all 32 status/role combinations, 6 Pillow image checks).
+- Python compileall: passed.
+- TypeScript transpilation: 12 source files, 0 diagnostics, TypeScript 5.8.3 installed locally (syntax/transpilation only, not full typecheck).
+- Compose YAML parsing: passed.
+- Reference files: all 5 preserved byte-for-byte; Stage 1 auth source unchanged.
+- Django integration: attempted, blocked by `ModuleNotFoundError: No module named django`. Dependency install could not find the pinned Django version in this environment; PostgreSQL and Docker unavailable. 31 tests (14 existing, 17 new) pending execution. Initial Stage 2 migrations are manually authored; check migration drift locally.
+- Next.js full typecheck/build and browser verification: pending. Offline npm installation returned ENOTCACHED.
+- Actual Stage 1 acceptance is user-reported (14/14 checked in prior turn), not independently rerun.
 
-| Check | Observed outcome |
-|---|---|
-| `python -m unittest discover -s tests -v` | 5 passed: ASCII code format, leading zero, malformed inputs, keyed digest binding, bucket domain separation |
-| `python -m compileall -q .` | Exit 0 (29 Python source files at this check) |
-| TypeScript `transpileModule` | 4 source files, 0 diagnostics. Syntax/transpilation only, NOT dependency-aware typecheck or build. |
-| Dependency installation | Failed: pip could not find Django distributions in this environment. |
-| `manage.py test apps.accounts.tests --settings=config.test_settings -v 2` | Blocked at import: ModuleNotFoundError: No module named 'django'. 14 integration test methods present; none executed. |
-| `manage.py makemigrations --check --dry-run --settings=config.test_settings` | Blocked by missing Django; migration consistency not verified. |
-| PostgreSQL | No server/client or Docker available in the authoring environment. No actual migrations applied. |
-| `npm install --offline --ignore-scripts --no-audit --no-fund` | ENOTCACHED: @types/node package not cached. No npm lock or build generated. |
-| Browser login and Next.js rewrite | Not run. |
-
-Acceptance tests cover CSRF, registration after verification, login/logout/replay, attempt exhaustion, expiry, resend invalidation/cooldown, phone send limit, existing staff role, disabled user, profile escalation rejection, normalized uniqueness, cross-phone challenge rejection, missing/failing provider, and role matrix. Additional concurrency and trusted-proxy tests are advisable before production. See README for actual execution commands. Passing dependency-free tests is not equivalent to validating Django/DRF/PostgreSQL integration.
+Stage 2 acceptance is pending. See STAGE_2.md. No Stage 3 implementation.

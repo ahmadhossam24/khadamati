@@ -1,3 +1,11 @@
+# FIXPRO — Stage 2 candidate
+
+**Existing Stage 1 installation:** follow [the Stage 2 upgrade and acceptance guide](docs/STAGE_2.md). Keep your existing `.env`, Compose project and PostgreSQL volume. The OTP page has moved to `/account/`; the homepage is now the public catalog.
+
+The Stage 1 setup below is retained for reference; Stage 2 changes and current test status take precedence.
+
+---
+
 # FIXPRO — Stage 1 candidate
 
 **Gate status: NOT ACCEPTED.** Stage 0 business decisions are finalized; Stage 1 source is present, but PostgreSQL and Next.js integration tests could not be executed in the authoring environment. Do not start Stage 2 until the commands below pass. Nothing in this package is a production deployment.

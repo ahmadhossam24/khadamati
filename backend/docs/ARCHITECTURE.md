@@ -40,3 +40,8 @@ International phone input (+country code) normalized via phonenumbers; no assume
 
 ## Delivery gates
 Stage 1: install, migrate, no migration drift, real PostgreSQL integration suite, Next.js typecheck/build and browser login/logout. Stage 2: services and bookings only after Stage 1 passes. Later: assignments; reviews/complaints/reporting; persistent notifications; advertisements/content; support; real-time; full frontend and deployment. No stage advances on syntax checks alone.
+
+
+## Stage 2 implementation notes
+
+Catalog and bookings are separate Django apps. Booking customer is nullable, not inferred from phone. All lifecycle operations go through transaction-safe services; booking events form a durable outbox for Stage 5. Private photo bytes live in a persistent media volume. No technician foreign key exists on Booking. Frontend routes: `/`, `/services/[slug]/`, `/account/`, `/dashboard/`, `/staff/`. See STAGE_2.md for exact decisions and deferred work.

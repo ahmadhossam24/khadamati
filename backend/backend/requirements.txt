@@ -2,3 +2,4 @@ Django==5.2.19
 djangorestframework==3.17.2
 psycopg[binary]==3.3.9
 phonenumbers==9.0.44
+Pillow==12.3.0

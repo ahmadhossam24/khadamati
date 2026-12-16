@@ -25,6 +25,8 @@ services:
       POSTGRES_USER: fixpro
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_HOST: db
+    volumes:
+      - media:/app/media
     depends_on:
       db:
         condition: service_healthy
@@ -41,3 +43,4 @@ services:
       - "127.0.0.1:3000:3000"
 volumes:
   pgdata:
+  media:
