@@ -112,7 +112,9 @@ class BookingTests(TestCase):
         a=BookingAttachment.objects.get(); url=ROOT+f'bookings/attachments/{a.pk}/'
         self.assertTrue(a.image.storage.exists(a.image.name))
         for i in [0,2]:
-            r=self.client_for(i).get(url); self.assertEqual(r.status_code,200); r.close()
+            r=self.client_for(i).get(url); self.assertEqual(r.status_code,200)
+            # Exhaust the stream so Django test client performs its guarded cleanup.
+            self.assertTrue(b"".join(r.streaming_content).startswith(b"\xff\xd8"))
         self.assertEqual(self.client_for(1).get(url).status_code,404)
         self.assertEqual(self.client_for().get(url).status_code,403)
     def test_invalid_upload_rejected(self):

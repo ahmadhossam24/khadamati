@@ -1,4 +1,4 @@
-from django.db.models import Q
+from django.db.models import Q, Prefetch
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404
 from django.utils.decorators import method_decorator
@@ -12,7 +12,8 @@ from rest_framework.throttling import SimpleRateThrottle
 from rest_framework.parsers import JSONParser, MultiPartParser, FormParser
 from apps.accounts.permissions import PortalPermission
 from apps.catalog.views import StandardPagination
-from .models import Booking, BookingAttachment
+from .models import Booking, BookingAttachment, TechnicianAssignment, CompletionTechnician
+from .assignment_services import is_technician
 from .serializers import (BookingSerializer, StaffBookingSerializer, CreateBookingSerializer, HistorySerializer, StaffHistorySerializer, TransitionSerializer, CancelSerializer, ScheduleSerializer)
 from .services import create_booking, transition_booking, schedule_booking, WorkflowError
 from .workflow import STATUSES, CANCELED
@@ -25,7 +26,11 @@ def customer(user):
     return user.is_authenticated and user.is_active and user.has_perm('accounts.access_customer_portal')
 
 def base_query():
-    return Booking.objects.select_related('service').prefetch_related('attachments')
+    return Booking.objects.select_related('service').prefetch_related(
+        'attachments',
+        Prefetch('assignments', queryset=TechnicianAssignment.objects.filter(unassigned_at__isnull=True).select_related('technician'), to_attr='current_assignments'),
+        Prefetch('completion_technicians', queryset=CompletionTechnician.objects.select_related('technician')),
+    )
 
 def filter_bookings(request, qs, staff=False):
     status = request.query_params.get('status')
@@ -143,8 +148,11 @@ class Attachment(APIView):
     def get(self,request,pk):
         qs=BookingAttachment.objects.select_related('booking')
         if not manager(request.user):
-            if not customer(request.user) or request.user.is_staff: raise Http404
-            qs=qs.filter(booking__customer=request.user)
+            if is_technician(request.user):
+                qs=qs.filter(booking__assignments__technician=request.user, booking__assignments__unassigned_at__isnull=True)
+            elif customer(request.user) and not request.user.is_staff:
+                qs=qs.filter(booking__customer=request.user)
+            else: raise Http404
         obj=get_object_or_404(qs,pk=pk)
         try: file=obj.image.open('rb')
         except FileNotFoundError: raise Http404

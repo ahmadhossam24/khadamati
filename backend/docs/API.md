@@ -62,3 +62,18 @@ Lists return `{count,next,previous,results}`. Query `page` (1-based), `page_size
 Status transition body: `{"status":"processing","reason":"Approved"}`. Cancel body: `{"reason":"Optional"}`. Scheduling body: `{"scheduled_at":"2027-01-15T10:00:00Z"}` or `{"scheduled_at":null}` to clear. Staff service body: name, slug, short_description, description, optional icon_key, display_order, is_published, optional multipart cover_image.
 
 Common responses: 400 invalid inputs, 403 unauthorized or CSRF, 404 missing/not owned, 409 disallowed workflow, 429 booking throttle. These examples are a proposed contract from the source, not captured runtime responses.
+
+
+## Stage 3 endpoints (base /api/v1/)
+
+| Method | Path | Access |
+|---|---|---|
+| GET | /staff/technicians/ | Manager, paginated active technician directory; search name or phone |
+| GET | /staff/bookings/{id}/assignments/ | Manager, full assignment history and completion snapshot |
+| POST | /staff/bookings/{id}/assignments/ | Manager, add current assignment (201) |
+| POST | /staff/bookings/{id}/assignments/{assignment_id}/unassign/ | Manager, end current assignment |
+| POST | /staff/bookings/{id}/assignments/{assignment_id}/replace/ | Manager, atomically replace |
+| GET | /technician/bookings/ | Technician, own current assignments, paginated; status filter |
+| GET | /technician/bookings/{id}/ | Technician, currently assigned booking only |
+
+All write requests require CSRF and authenticated session. Add payload: {"technician_id": 12}. Replace payload: {"technician_id": 13, "reason": "Schedule change"}. Unassign payload: {"reason": "Optional reason"}. History response: {"assignments": [...], "completion_technicians": [...]}; assignment fields are id, booking_id, technician_id, technician_name, assigned_by_id, assigned_at, unassigned_by_id, unassigned_at, end_reason, is_active. Completion rows are technician_id, technician_name, captured_at. Add/replace/unassign responses are assignment objects. Status/eligibility conflicts return 409; missing or ended assignment or cross-booking assignment ID returns 404; improperly authorized role returns 403. Customer booking response adds technicians (id/name only); Finished shows completion team. Existing private attachment path also permits currently assigned technicians. Removal revokes future download requests (does not erase a file already downloaded). Technician detail omits contact_email and customer account IDs. No assignment deletion endpoint exists.

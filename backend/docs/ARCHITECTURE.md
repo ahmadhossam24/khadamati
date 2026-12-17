@@ -45,3 +45,8 @@ Stage 1: install, migrate, no migration drift, real PostgreSQL integration suite
 ## Stage 2 implementation notes
 
 Catalog and bookings are separate Django apps. Booking customer is nullable, not inferred from phone. All lifecycle operations go through transaction-safe services; booking events form a durable outbox for Stage 5. Private photo bytes live in a persistent media volume. No technician foreign key exists on Booking. Frontend routes: `/`, `/services/[slug]/`, `/account/`, `/dashboard/`, `/staff/`. See STAGE_2.md for exact decisions and deferred work.
+
+
+## Stage 3 implementation
+
+TechnicianAssignment is the historical through model between Booking and User. Current rows have no unassigned_at and a partial unique constraint on (booking, technician). CompletionTechnician stores the team at Finished via a unique (booking, technician) pair. All assignment/lifecycle mutations serialize on the Booking row, including replacement. Cancellation ends current assignments; finishing preserves them until a manager ends them, but forbids adding or replacing. Completion snapshot remains unchanged. Existing Stage 2 completions have no known team. Stage 5 can consume assignment outbox events; Stage 4 will use completion snapshot to attribute ratings. Technician portal /technician/ only shows current assignments and relevant work details. See STAGE_3.md.

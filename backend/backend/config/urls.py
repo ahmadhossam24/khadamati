@@ -2,6 +2,7 @@ from django.http import JsonResponse
 from django.urls import include, path
 from apps.catalog import views as catalog
 from apps.bookings import views as bookings
+from apps.bookings import assignment_views as assignments
 
 urlpatterns = [
     path('api/v1/health/', lambda request: JsonResponse({'status':'ok'})),
@@ -21,4 +22,10 @@ urlpatterns = [
     path('api/v1/staff/bookings/<int:pk>/history/', bookings.StaffHistory.as_view()),
     path('api/v1/staff/bookings/<int:pk>/transition/', bookings.StaffTransition.as_view()),
     path('api/v1/staff/bookings/<int:pk>/schedule/', bookings.StaffSchedule.as_view()),
+    path('api/v1/staff/technicians/', assignments.Technicians.as_view()),
+    path('api/v1/staff/bookings/<int:pk>/assignments/', assignments.Assignments.as_view()),
+    path('api/v1/staff/bookings/<int:pk>/assignments/<int:assignment_id>/unassign/', assignments.AssignmentAction.as_view()),
+    path('api/v1/staff/bookings/<int:pk>/assignments/<int:assignment_id>/replace/', assignments.AssignmentAction.as_view(action='replace')),
+    path('api/v1/technician/bookings/', assignments.TechnicianBookings.as_view()),
+    path('api/v1/technician/bookings/<int:pk>/', assignments.TechnicianBooking.as_view()),
 ]

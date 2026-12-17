@@ -3,7 +3,8 @@ from rest_framework import serializers
 from apps.accounts.serializers import PhoneField
 from apps.catalog.media import clean_image
 from .models import Booking, BookingAttachment, BookingStatusHistory
-from .workflow import STATUSES
+from .workflow import STATUSES, assignment_display_source
+from .assignment_serializers import technician_name
 
 class CreateBookingSerializer(serializers.Serializer):
     service_id = serializers.IntegerField(min_value=1)
@@ -41,6 +42,16 @@ class AttachmentSerializer(serializers.ModelSerializer):
         fields = ['id','url','created_at']
 
 class BookingSerializer(serializers.ModelSerializer):
+    technicians = serializers.SerializerMethodField()
+    def get_technicians(self,obj):
+        if assignment_display_source(obj.status) == 'completion':
+            rows = obj.completion_technicians.all()
+        else:
+            # Use prefetched history where available; no phone, actor or audit fields
+            # are exposed in the public-facing customer representation.
+            rows = obj.current_assignments if hasattr(obj, 'current_assignments') else obj.assignments.filter(unassigned_at__isnull=True).select_related('technician')
+        return [{'id':row.technician_id,'name':technician_name(row.technician)} for row in rows]
+
     service_name = serializers.CharField(source='service.name')
     service_slug = serializers.CharField(source='service.slug')
     is_guest = serializers.SerializerMethodField()
@@ -49,7 +60,7 @@ class BookingSerializer(serializers.ModelSerializer):
     def get_is_guest(self,obj): return obj.customer_id is None
     class Meta:
         model = Booking
-        fields = ['id','reference','service_id','service_name','service_slug','customer_name','contact_phone','contact_email','address','description','status','status_label','preferred_date','scheduled_at','completed_at','canceled_at','cancellation_reason','created_at','updated_at','is_guest','attachments']
+        fields = ['id','reference','service_id','service_name','service_slug','customer_name','contact_phone','contact_email','address','description','status','status_label','preferred_date','scheduled_at','completed_at','canceled_at','cancellation_reason','created_at','updated_at','is_guest','attachments','technicians']
 
 class StaffBookingSerializer(BookingSerializer):
     class Meta(BookingSerializer.Meta):
@@ -67,3 +78,11 @@ class ScheduleSerializer(serializers.Serializer):
     def validate_scheduled_at(self,value):
         if value and value < timezone.now(): raise serializers.ValidationError('Appointment cannot be in the past.')
         return value
+
+class TechnicianBookingSerializer(serializers.ModelSerializer):
+    service_name = serializers.CharField(source='service.name')
+    status_label = serializers.CharField(source='get_status_display')
+    attachments = AttachmentSerializer(many=True)
+    class Meta:
+        model = Booking
+        fields = ['id','reference','service_name','customer_name','contact_phone','address','description','status','status_label','preferred_date','scheduled_at','completed_at','created_at','attachments']

@@ -46,7 +46,14 @@ export async function businessApi<T>(path:string, method="GET", body?:object, cs
 }
 export interface PageData<T>{count:number;next:string|null;previous:string|null;results:T[]}
 export interface Service {id:number;name:string;slug:string;short_description:string;description:string;icon_key:string;cover_url:string|null;display_order:number;is_published?:boolean}
-export interface Booking {id:number;reference:string;service_id:number;service_name:string;customer_name:string;contact_phone:string;contact_email:string;address:string;description:string;status:string;status_label:string;preferred_date:string|null;scheduled_at:string|null;completed_at:string|null;created_at:string;is_guest:boolean;attachments:{id:number;url:string}[]}
+export interface Booking {id:number;reference:string;service_id:number;service_name:string;customer_name:string;contact_phone:string;contact_email:string;address:string;description:string;status:string;status_label:string;preferred_date:string|null;scheduled_at:string|null;completed_at:string|null;created_at:string;is_guest:boolean;technicians:TechnicianSummary[];attachments:{id:number;url:string}[]}
 export interface History {id:number;previous_status:string;new_status:string;reason:string;created_at:string}
 export const statusLabels:Record<string,string>={under_review:"Under Review",processing:"Processing",finished:"Finished",canceled:"Canceled"};
 export const errorMessage=(e:unknown)=>e instanceof Error?e.message:"Request failed.";
+
+export interface TechnicianSummary {id:number;name:string}
+export interface Technician extends TechnicianSummary {phone_number:string}
+export interface TechnicianAssignment {id:number;booking_id:number;technician_id:number;technician_name:string;assigned_by_id:number;assigned_at:string;unassigned_by_id:number|null;unassigned_at:string|null;end_reason:string;is_active:boolean}
+export interface CompletionTechnician {technician_id:number;technician_name:string;captured_at:string}
+export interface AssignmentHistory {assignments:TechnicianAssignment[];completion_technicians:CompletionTechnician[]}
+export interface TechnicianBooking {id:number;reference:string;service_name:string;customer_name:string;contact_phone:string;address:string;description:string;status:string;status_label:string;preferred_date:string|null;scheduled_at:string|null;completed_at:string|null;created_at:string;attachments:{id:number;url:string}[]}

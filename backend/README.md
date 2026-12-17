@@ -1,3 +1,9 @@
+# FIXPRO — Stage 3 candidate
+
+Upgrade and test using [the Stage 3 guide](docs/STAGE_3.md). Keep the existing Compose project, .env and database/media volumes. Stage 3 adds multiple technician assignments, a read-only technician portal, and a completion team snapshot. Prior setup below remains for reference; Stage 3 instructions and current test results take precedence.
+
+---
+
 # FIXPRO — Stage 2 candidate
 
 **Existing Stage 1 installation:** follow [the Stage 2 upgrade and acceptance guide](docs/STAGE_2.md). Keep your existing `.env`, Compose project and PostgreSQL volume. The OTP page has moved to `/account/`; the homepage is now the public catalog.

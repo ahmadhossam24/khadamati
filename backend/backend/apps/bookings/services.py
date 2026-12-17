@@ -44,10 +44,13 @@ def transition_booking(booking_id, actor, target, reason='', *, manager=False):
     now = timezone.now()
     if target == FINISHED:
         booking.completed_at = now
-        # Stage 3 will capture current technician assignments here atomically.
+        from .assignment_services import capture_completion_team
+        capture_completion_team(booking, now)
     if target == CANCELED:
         booking.canceled_at = now
         booking.cancellation_reason = reason
+        from .assignment_services import release_canceled_team
+        release_canceled_team(booking, actor)
     booking.save()
     BookingStatusHistory.objects.create(booking=booking, previous_status=previous, new_status=target, changed_by=actor, reason=reason)
     record_event(booking, 'booking.status_changed', previous_status=previous, status=target)

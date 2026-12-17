@@ -59,3 +59,29 @@ class BookingEvent(models.Model):
     payload = models.JSONField(default=dict)
     created_at = models.DateTimeField(auto_now_add=True)
     processed_at = models.DateTimeField(null=True, blank=True)
+
+class TechnicianAssignment(models.Model):
+    booking = models.ForeignKey(Booking, on_delete=models.PROTECT, related_name='assignments')
+    technician = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='technician_assignments')
+    assigned_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='assignments_created')
+    assigned_at = models.DateTimeField(auto_now_add=True)
+    unassigned_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, blank=True, related_name='assignments_ended')
+    unassigned_at = models.DateTimeField(null=True, blank=True)
+    end_reason = models.CharField(max_length=500, blank=True)
+
+    class Meta:
+        ordering = ['assigned_at', 'id']
+        indexes = [models.Index(fields=['technician', 'unassigned_at'], name='assignment_tech_active_idx')]
+        constraints = [
+            models.UniqueConstraint(fields=['booking', 'technician'], condition=models.Q(unassigned_at__isnull=True), name='unique_active_tech_assignment'),
+            models.CheckConstraint(condition=(models.Q(unassigned_at__isnull=True, unassigned_by__isnull=True) | models.Q(unassigned_at__isnull=False, unassigned_by__isnull=False)), name='assignment_end_consistent'),
+            models.CheckConstraint(condition=(models.Q(unassigned_at__isnull=True) | models.Q(unassigned_at__gte=models.F('assigned_at'))), name='assignment_end_after_start'),
+        ]
+
+class CompletionTechnician(models.Model):
+    booking = models.ForeignKey(Booking, on_delete=models.PROTECT, related_name='completion_technicians')
+    technician = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='completed_bookings')
+    captured_at = models.DateTimeField()
+    class Meta:
+        ordering = ['id']
+        constraints = [models.UniqueConstraint(fields=['booking', 'technician'], name='unique_booking_completion_tech')]
