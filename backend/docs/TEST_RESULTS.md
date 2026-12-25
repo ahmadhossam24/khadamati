@@ -1,3 +1,16 @@
+# Stage 6 verification
+
+Executed in the authoring environment with Python 3.12, pinned Django 5.2.19 / DRF 3.17.2, real temporary PostgreSQL 16.2, and Next.js 16.4.6 / TypeScript 5.9.3.
+
+- 22/22 standalone tests passed (19 prior + 3 Stage 6 workflow tests).
+- 96/96 Django integration tests passed (78 prior + 18 Stage 6). Covers guest/registered submissions, request approval versus campaign publication, private images/CV, validated dynamic service or Other field, application status and role protection, CSRF, invalid dates/links, active/expired image visibility, schedule activation, one-time notifications, stale ad suppression, rollback, database constraints and concurrent activation workers.
+- Django system check: no issues. Migration autodetector: no changes.
+- Next.js TypeScript check and production build succeeded: /join-us, /advertise, /advertisements, existing staff and notification target pages.
+- Separate real PostgreSQL upgrade test applied original Stage 5 migrations, created a booking and a read notification, then applied Stage 6 migrations. Existing booking, notification and read state survived. A separate continuous worker delivered notifications for new guest advertisement request, technician application and scheduled advertisement first availability.
+- Actual Docker startup (Python 3.13 / PostgreSQL 17) and browser manual acceptance are pending user verification. No malware scanning of CVs, production SMS, payment, chat or WebSockets implemented.
+
+---
+
 # Stage 5 verification
 
 Executed in the authoring environment with Python 3.12, the project's pinned Django 5.2.19 / DRF 3.17.2, a temporary real PostgreSQL 16.2 cluster, and pinned Next.js 16.4.6 / TypeScript 5.9.3.

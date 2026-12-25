@@ -85,3 +85,7 @@ See [STAGE_4.md, API examples](STAGE_4.md#api-examples) for request bodies, perm
 ## Stage 5 — Notifications
 
 Authenticated active account only: GET notifications/ (page, page_size, unread=true), GET notifications/unread-count/, POST notifications/{id}/read/ {}, POST notifications/read-all/ {}. List has unread_count in addition to standard pagination. Each item includes id, kind, title, message, occurred_at, created_at, read_at and a currently authorized target_url or null. POST requires CSRF, rejects unexpected fields, and is idempotent. Non-owned notification returns 404 even to a manager. See STAGE_5.md and OpenAPI for full details.
+
+## Stage 6 — Advertisements and applications
+
+Public POST advertisement-requests/ and applications/ (CSRF, JSON or multipart); GET advertisements/ and active detail/image. Manager-only staff/advertisement-requests/, staff/applications/, and staff/advertisements/ lists/details, decisions, private downloads and campaign changes. See STAGE_6.md for payloads, authorization, filters, status policy and examples. Notification targets now include staff_ad_request, staff_application and public_advertisement.

@@ -6,6 +6,8 @@ TARGETS = [
     ('customer_booking','Customer booking'), ('staff_booking','Manager booking'),
     ('technician_booking','Technician booking'), ('customer_complaint','Customer complaint'),
     ('staff_complaint','Manager complaint'),
+    ('staff_ad_request','Manager advertisement request'), ('public_advertisement','Public advertisement'),
+    ('staff_application','Manager technician application'),
 ]
 
 class Notification(models.Model):

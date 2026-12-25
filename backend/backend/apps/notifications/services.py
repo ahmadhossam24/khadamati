@@ -11,12 +11,15 @@ from apps.bookings.views import customer, manager
 from apps.bookings.workflow import STATUSES
 from apps.feedback.models import Complaint, ComplaintEvent
 from apps.feedback.workflow import COMPLAINT_STATES
+from apps.opportunities.models import OpportunityEvent,AdvertisementRequest,TechnicianApplication
+from apps.opportunities.services import active_ads,activate_due
 from .models import Notification
 
 logger = logging.getLogger(__name__)
 BOOKING_KINDS = ('booking.created','booking.status_changed','booking.technician_assigned','booking.technician_unassigned')
 COMPLAINT_KINDS = ('complaint.created','complaint.replied','complaint.status_changed')
-SOURCES = {'booking': (BookingEvent, BOOKING_KINDS), 'complaint': (ComplaintEvent, COMPLAINT_KINDS)}
+OPPORTUNITY_KINDS = ('advertisement.requested','advertisement.available','application.submitted')
+SOURCES = {'booking': (BookingEvent, BOOKING_KINDS), 'complaint': (ComplaintEvent, COMPLAINT_KINDS), 'opportunity':(OpportunityEvent,OPPORTUNITY_KINDS)}
 BOOKING_LABELS = dict(STATUSES)
 COMPLAINT_LABELS = dict(COMPLAINT_STATES)
 
@@ -45,7 +48,7 @@ def project(source, event):
     """Return recipients and a fixed, non-sensitive message from a trusted event.
     Never copy descriptions, names, contact information or arbitrary URLs.
     """
-    kind, payload = event.kind, event.payload
+    kind, payload = event.kind, getattr(event,"payload",{})
     if source == 'booking':
         booking = event.booking
         if kind == 'booking.created':
@@ -69,6 +72,20 @@ def project(source, event):
         if kind == 'complaint.status_changed':
             label = COMPLAINT_LABELS[payload['status']]
             return customer_ids(complaint.customer_id), 'customer_complaint', complaint.pk, 'Complaint status updated', f'Your complaint changed to {label}.'
+    elif source == 'opportunity':
+        if kind == 'advertisement.requested':
+            return manager_ids(),'staff_ad_request',event.ad_request_id,'New advertisement request','An advertiser submitted a request.'
+        if kind == 'application.submitted':
+            return manager_ids(),'staff_application',event.application_id,'New technician application','A candidate applied to work or train.'
+        if kind == 'advertisement.available':
+            recipients=[]
+            # Avoid sending a stale publication if it was already withdrawn/expired before processing.
+            if active_ads().filter(pk=event.advertisement_id).exists():
+                recipients=list(User.objects.filter(is_active=True,is_staff=False).filter(
+                    Q(user_permissions__content_type__app_label='accounts',user_permissions__codename='access_customer_portal')|
+                    Q(groups__permissions__content_type__app_label='accounts',groups__permissions__codename='access_customer_portal')
+                ).order_by().distinct().values_list('pk',flat=True))
+            return recipients,'public_advertisement',event.advertisement_id,'New advertisement','A new advertisement is available on FIXPRO.'
     raise ValueError('Unsupported event kind')
 
 def deliver(source, event, recipient_ids, target_type, target_id, title, message):
@@ -108,6 +125,7 @@ def note_failure(source,event_id):
 
 def process_batch(limit=100):
     """Process at most limit ready events per source, without blocking other workers."""
+    activate_due(limit)
     processed=failed=0
     for source,(model,kinds) in SOURCES.items():
         ids=list(ready(model.objects.filter(kind__in=kinds),timezone.now()).order_by('created_at','id').values_list('pk',flat=True)[:limit])
@@ -134,7 +152,13 @@ def target_links(user, rows):
             allowed['staff_booking']=set(Booking.objects.filter(pk__in=by_type['staff_booking']).values_list('pk',flat=True))
         if by_type.get('staff_complaint'):
             allowed['staff_complaint']=set(Complaint.objects.filter(pk__in=by_type['staff_complaint']).values_list('pk',flat=True))
+        if by_type.get('staff_ad_request'):
+            allowed['staff_ad_request']=set(AdvertisementRequest.objects.filter(pk__in=by_type['staff_ad_request']).values_list('pk',flat=True))
+        if by_type.get('staff_application'):
+            allowed['staff_application']=set(TechnicianApplication.objects.filter(pk__in=by_type['staff_application']).values_list('pk',flat=True))
     if customer(user) and not user.is_staff:
+        if by_type.get('public_advertisement'):
+            allowed['public_advertisement']=set(active_ads().filter(pk__in=by_type['public_advertisement']).values_list('pk',flat=True))
         if by_type.get('customer_booking'):
             allowed['customer_booking']=set(Booking.objects.filter(pk__in=by_type['customer_booking'],customer=user).values_list('pk',flat=True))
         if by_type.get('customer_complaint'):

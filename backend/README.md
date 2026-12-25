@@ -1,3 +1,9 @@
+# FIXPRO — Stage 6 candidate
+
+Upgrade using [the Stage 6 guide](docs/STAGE_6.md). Keep the same Compose project, .env and database/media volumes. Stage 6 adds advertisement requests, scheduled campaigns, customer notifications and public technician applications. Earlier stage sections below are historical.
+
+---
+
 # FIXPRO — Stage 5 candidate
 
 Upgrade using [the Stage 5 guide](docs/STAGE_5.md). Keep the same Compose project, .env and database/media volumes. Stage 5 adds persistent notifications and a background notification worker, with REST polling. Earlier stage sections below are historical; the Stage 5 guide and current test results take precedence.

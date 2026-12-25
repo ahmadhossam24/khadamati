@@ -70,3 +70,8 @@ export const complaintLabels:Record<string,string>={under_review:"Under Review",
 export interface NotificationItem {id:number;kind:string;title:string;message:string;occurred_at:string;created_at:string;read_at:string|null;target_url:string|null}
 export interface NotificationPage extends PageData<NotificationItem>{unread_count:number}
 export const notificationChanged=()=>window.dispatchEvent(new Event("fixpro-notifications-changed"));
+
+export interface Advertisement {id:number;title:string;description:string;image_url:string|null;destination_url:string;starts_at:string;ends_at:string|null}
+export interface StaffAdvertisement extends Advertisement {status:string;request_id:number|null;request_reference:string|null;is_available:boolean;first_available_at:string|null;created_at:string;updated_at:string}
+export interface AdRequest {id:number;reference:string;applicant_id:number|null;name:string;phone:string;email:string;business_name:string;description:string;image_url:string|null;status:string;decision_note:string;reviewed_at:string|null;reviewed_by_id:number|null;created_at:string;advertisement_id:number|null}
+export interface TechnicianApplication {id:number;reference:string;applicant_id:number|null;name:string;phone:string;cv_url:string|null;application_type:"work"|"train";service_id:number|null;other_field:string;field_name:string;notes:string;status:string;decision_note:string;reviewed_at:string|null;reviewed_by_id:number|null;created_at:string}
