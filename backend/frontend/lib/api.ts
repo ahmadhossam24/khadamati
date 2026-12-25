@@ -66,3 +66,7 @@ export interface Complaint {id:number;reference:string;booking_id:number|null;bo
 export interface ComplaintDetail extends Complaint {attachments:{id:number;url:string}[];responses:{id:number;is_staff:boolean;text:string;created_at:string}[];history:{id:number;previous_status:string;new_status:string;created_at:string}[]}
 export const reviewLabels:Record<string,string>={pending:"Pending moderation",published:"Published",hidden:"Hidden"};
 export const complaintLabels:Record<string,string>={under_review:"Under Review",in_progress:"In Progress",resolved:"Resolved"};
+
+export interface NotificationItem {id:number;kind:string;title:string;message:string;occurred_at:string;created_at:string;read_at:string|null;target_url:string|null}
+export interface NotificationPage extends PageData<NotificationItem>{unread_count:number}
+export const notificationChanged=()=>window.dispatchEvent(new Event("fixpro-notifications-changed"));

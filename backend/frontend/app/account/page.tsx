@@ -54,7 +54,7 @@ export default function Page() {
     {error && <p role="alert" className="error">{error}</p>}
     {notice && <p role="status">{notice}</p>}
     {!ready ? <p>Connecting…</p> : profile ? <>
-      <p><strong>Phone:</strong> {profile.phone_number}</p>
+      <p><a href="/notifications/">My notifications</a></p><p><strong>Phone:</strong> {profile.phone_number}</p>
       <p><strong>Role:</strong> {profile.roles.join(", ")}</p>{profile.roles.includes("Technician")&&<p><a href="/technician/">View assigned bookings</a></p>}{profile.roles.some(r=>r==="Manager"||r==="Administrator")&&<p><a href="/staff/">Open staff portal</a></p>}
       <button disabled={busy} onClick={()=>void perform(async()=>{await api("logout/","POST",{},csrf);setProfile(null);setCsrf((await csrfToken()).csrf_token);})}>Sign out</button>
     </> : <form onSubmit={submit}>

@@ -14,7 +14,7 @@ services:
       retries: 20
   backend:
     build: ./backend
-    environment:
+    environment: &backend-environment
       DJANGO_DEBUG: "1"
       DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Run python generate_env.py first}
       OTP_PEPPER: ${OTP_PEPPER:?Run python generate_env.py first}
@@ -31,8 +31,22 @@ services:
       db:
         condition: service_healthy
     command: ["sh", "-c", "python manage.py migrate --noinput && python manage.py runserver 0.0.0.0:8000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health/', timeout=3).close()"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 15s
     ports:
       - "127.0.0.1:8000:8000"
+  notification-worker:
+    build: ./backend
+    environment: *backend-environment
+    depends_on:
+      backend:
+        condition: service_healthy
+    command: ["python", "manage.py", "process_notifications", "--interval", "2"]
+    restart: unless-stopped
   frontend:
     build: ./frontend
     environment:

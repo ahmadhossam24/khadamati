@@ -59,6 +59,11 @@ class BookingEvent(models.Model):
     payload = models.JSONField(default=dict)
     created_at = models.DateTimeField(auto_now_add=True)
     processed_at = models.DateTimeField(null=True, blank=True)
+    attempt_count = models.PositiveIntegerField(default=0)
+    next_attempt_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        indexes = [models.Index(fields=["created_at", "id"], condition=models.Q(processed_at__isnull=True), name="booking_event_pending_idx")]
 
 class TechnicianAssignment(models.Model):
     booking = models.ForeignKey(Booking, on_delete=models.PROTECT, related_name='assignments')

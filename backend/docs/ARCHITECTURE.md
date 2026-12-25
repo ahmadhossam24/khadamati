@@ -54,3 +54,7 @@ TechnicianAssignment is the historical through model between Booking and User. C
 ## Stage 4 — Feedback
 
 The feedback app adds Review (one-to-one Booking, 1–5 check, moderation, feature, optimistic version), Complaint (owner, required service, optional owned booking), ComplaintAttachment, ComplaintResponse, ComplaintHistory and ComplaintEvent. The latter records durable events for future notification delivery even without a booking. Complaint status transitions and review edits are transaction-safe. Public aggregate only includes published reviews on published services; the manager report includes all submitted ratings, independent of visibility, joining the immutable CompletionTechnician snapshot. See STAGE_4.md for design rules and migration.
+
+## Stage 5 — Persistent in-app notification projection
+
+Notification is unique by recipient, source namespace and event UUID; the typed target and current domain access determine a safe link, with no arbitrary redirect. BookingEvent and ComplaintEvent are durable outboxes with retry metadata and partial indexes. A separate worker processes only committed events, using row locks and atomic notification fan-out + acknowledgement, with bounded retry backoff and idempotency. REST list, unread count, mark-one and mark-all operations enforce recipient ownership. Next.js uses foreground polling; future ads/chat can extend the event handlers and typed target set, WebSockets in Stage 8. Previously unprocessed recognized events are delivered once at upgrade. See STAGE_5.md for exact recipients and gates.

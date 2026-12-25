@@ -1,3 +1,9 @@
+# FIXPRO — Stage 5 candidate
+
+Upgrade using [the Stage 5 guide](docs/STAGE_5.md). Keep the same Compose project, .env and database/media volumes. Stage 5 adds persistent notifications and a background notification worker, with REST polling. Earlier stage sections below are historical; the Stage 5 guide and current test results take precedence.
+
+---
+
 # FIXPRO — Stage 4 candidate
 
 **Existing Stage 3 installation:** use [the Stage 4 upgrade and acceptance guide](docs/STAGE_4.md). Keep the same Compose project, .env and database/media volumes. Stage 4 adds customer reviews, moderation, complaints and technician reporting. The Stage 3 attachment-test hotfix is included. Earlier stage sections are retained as historical setup, not current status.

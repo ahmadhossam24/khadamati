@@ -1,3 +1,19 @@
+# Stage 5 verification
+
+Executed in the authoring environment with Python 3.12, the project's pinned Django 5.2.19 / DRF 3.17.2, a temporary real PostgreSQL 16.2 cluster, and pinned Next.js 16.4.6 / TypeScript 5.9.3.
+
+- 19/19 standalone unit tests passed (unchanged Stage 4 suite).
+- 78/78 Django integration tests passed (61 earlier + 17 Stage 5). The new tests cover registered and guest booking recipients, status event snapshots, manager/direct/superuser grants, inactive/changed roles, technician assignment/replacement/revocation, complaint reply and status routing, owner-only listing/read actions, CSRF, pagination, unread persistence, privacy, idempotency, rollback, retry backoff, unknown future events, command batches, concurrent workers and uncommitted event isolation.
+- Django check: no issues. Migration autodetector: no changes detected.
+- Next.js TypeScript and production build passed, including /notifications and the typed notification target detail route.
+- Separate Stage 4-to-5 upgrade test applied the original Stage 4 migrations and created a booking, technician assignment, complaint and staff reply with five pending events. The Stage 5 migrations preserved all records. A real command processed five events into five notices; a second run processed zero. A separate continuous worker process independently delivered a newly committed booking event.
+- Compose YAML parsed and the shared environment alias / backend health dependency were checked. Docker was not available in the authoring environment; actual Compose startup and browser-based manual acceptance must be tested locally.
+- First integration run showed that calling the worker management command inside Django TestCase closed its atomic test connection. The command test was moved to TransactionTestCase, the appropriate test type for code managing its own connection lifecycle. The full suite was rerun successfully. Worker logic itself was exercised independently in the live upgrade test.
+
+Stage 5 is a tested candidate awaiting the owner's local Docker (PostgreSQL 17 / Python 3.13) and manual browser approval. Stage 6 is not implemented. No WebSockets, SMS/email or browser push are included.
+
+---
+
 # Stage 4 verification
 
 Executed in the authoring environment on Python 3.12, pinned Django 5.2.19/DRF 3.17.2, temporary real PostgreSQL 16.2, and pinned Next.js 16.4.6/TypeScript 5.9.3.
