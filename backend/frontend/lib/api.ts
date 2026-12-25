@@ -57,3 +57,12 @@ export interface TechnicianAssignment {id:number;booking_id:number;technician_id
 export interface CompletionTechnician {technician_id:number;technician_name:string;captured_at:string}
 export interface AssignmentHistory {assignments:TechnicianAssignment[];completion_technicians:CompletionTechnician[]}
 export interface TechnicianBooking {id:number;reference:string;service_name:string;customer_name:string;contact_phone:string;address:string;description:string;status:string;status_label:string;preferred_date:string|null;scheduled_at:string|null;completed_at:string|null;created_at:string;attachments:{id:number;url:string}[]}
+
+export interface Review {id:number;booking_id:number;booking_reference:string;service_name:string;rating:number;comment:string;status:string;is_featured:boolean;version:number;created_at:string;updated_at:string;moderated_at:string|null}
+export interface PublicReview {id:number;service_name:string;rating:number;comment:string;created_at:string}
+export interface PublicReviewPage extends PageData<PublicReview> {summary:{review_count:number;average_rating:number|null}}
+export interface TechnicianReportRow {technician_id:number;name:string;is_active:boolean;completed_count:number;review_count:number;average_rating:number|null}
+export interface Complaint {id:number;reference:string;booking_id:number|null;booking_reference:string|null;service_id:number;service_name:string;description:string;status:string;status_label:string;created_at:string;updated_at:string;archived_at:string|null;customer_name?:string;contact_phone?:string}
+export interface ComplaintDetail extends Complaint {attachments:{id:number;url:string}[];responses:{id:number;is_staff:boolean;text:string;created_at:string}[];history:{id:number;previous_status:string;new_status:string;created_at:string}[]}
+export const reviewLabels:Record<string,string>={pending:"Pending moderation",published:"Published",hidden:"Hidden"};
+export const complaintLabels:Record<string,string>={under_review:"Under Review",in_progress:"In Progress",resolved:"Resolved"};

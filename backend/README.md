@@ -1,3 +1,9 @@
+# FIXPRO — Stage 4 candidate
+
+**Existing Stage 3 installation:** use [the Stage 4 upgrade and acceptance guide](docs/STAGE_4.md). Keep the same Compose project, .env and database/media volumes. Stage 4 adds customer reviews, moderation, complaints and technician reporting. The Stage 3 attachment-test hotfix is included. Earlier stage sections are retained as historical setup, not current status.
+
+---
+
 # FIXPRO — Stage 3 candidate
 
 Upgrade and test using [the Stage 3 guide](docs/STAGE_3.md). Keep the existing Compose project, .env and database/media volumes. Stage 3 adds multiple technician assignments, a read-only technician portal, and a completion team snapshot. Prior setup below remains for reference; Stage 3 instructions and current test results take precedence.

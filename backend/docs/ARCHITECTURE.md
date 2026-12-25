@@ -50,3 +50,7 @@ Catalog and bookings are separate Django apps. Booking customer is nullable, not
 ## Stage 3 implementation
 
 TechnicianAssignment is the historical through model between Booking and User. Current rows have no unassigned_at and a partial unique constraint on (booking, technician). CompletionTechnician stores the team at Finished via a unique (booking, technician) pair. All assignment/lifecycle mutations serialize on the Booking row, including replacement. Cancellation ends current assignments; finishing preserves them until a manager ends them, but forbids adding or replacing. Completion snapshot remains unchanged. Existing Stage 2 completions have no known team. Stage 5 can consume assignment outbox events; Stage 4 will use completion snapshot to attribute ratings. Technician portal /technician/ only shows current assignments and relevant work details. See STAGE_3.md.
+
+## Stage 4 — Feedback
+
+The feedback app adds Review (one-to-one Booking, 1–5 check, moderation, feature, optimistic version), Complaint (owner, required service, optional owned booking), ComplaintAttachment, ComplaintResponse, ComplaintHistory and ComplaintEvent. The latter records durable events for future notification delivery even without a booking. Complaint status transitions and review edits are transaction-safe. Public aggregate only includes published reviews on published services; the manager report includes all submitted ratings, independent of visibility, joining the immutable CompletionTechnician snapshot. See STAGE_4.md for design rules and migration.

@@ -5,6 +5,7 @@ from apps.bookings import views as bookings
 from apps.bookings import assignment_views as assignments
 
 urlpatterns = [
+    path("api/v1/", include("apps.feedback.urls")),
     path('api/v1/health/', lambda request: JsonResponse({'status':'ok'})),
     path('api/v1/auth/', include('apps.accounts.urls')),
     path('api/v1/services/', catalog.PublicServices.as_view()),
