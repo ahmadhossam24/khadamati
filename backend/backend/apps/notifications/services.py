@@ -16,6 +16,7 @@ from apps.opportunities.services import active_ads,activate_due
 from apps.support.models import SupportEvent, Conversation
 from apps.support.services import agents, staff as support_staff, owner_role
 from .models import Notification
+from apps.realtime.events import notifications_changed
 
 logger = logging.getLogger(__name__)
 BOOKING_KINDS = ('booking.created','booking.status_changed','booking.technician_assigned','booking.technician_unassigned')
@@ -105,12 +106,14 @@ def project(source, event):
 
 def deliver(source, event, recipient_ids, target_type, target_id, title, message):
     """Reusable idempotent fan-out. Caller must be inside the event-processing transaction."""
+    recipient_ids=sorted(set(recipient_ids))
     Notification.objects.bulk_create([
         Notification(recipient_id=pk,event_source=source,event_id=event.pk,kind=event.kind,
                      target_type=target_type,target_id=target_id,title=title,message=message,
                      occurred_at=event.created_at)
-        for pk in sorted(set(recipient_ids))
+        for pk in recipient_ids
     ],ignore_conflicts=True,batch_size=500)
+    notifications_changed(recipient_ids)
 
 def ready(queryset, now):
     return queryset.filter(processed_at__isnull=True).filter(Q(next_attempt_at__isnull=True)|Q(next_attempt_at__lte=now))

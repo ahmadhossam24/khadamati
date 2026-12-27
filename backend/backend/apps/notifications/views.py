@@ -9,6 +9,7 @@ from rest_framework.permissions import IsAuthenticated
 from apps.catalog.views import StandardPagination
 from .models import Notification
 from .services import target_links
+from apps.realtime.events import notifications_changed
 
 class NotificationSerializer(serializers.ModelSerializer):
     target_url = serializers.SerializerMethodField()
@@ -54,7 +55,8 @@ class MarkRead(APIView):
     def post(self,request,pk):
         if request.data: raise serializers.ValidationError({'detail':'No fields expected.'})
         row=get_object_or_404(inbox(request),pk=pk)
-        inbox(request).filter(pk=pk,read_at__isnull=True).update(read_at=timezone.now())
+        if inbox(request).filter(pk=pk,read_at__isnull=True).update(read_at=timezone.now()):
+            notifications_changed([request.user.pk])
         row.refresh_from_db()
         return Response(NotificationSerializer(row,context={'links':target_links(request.user,[row])}).data)
 
@@ -64,4 +66,5 @@ class MarkAllRead(APIView):
     def post(self,request):
         if request.data: raise serializers.ValidationError({'detail':'No fields expected.'})
         updated=inbox(request).filter(read_at__isnull=True).update(read_at=timezone.now())
+        if updated: notifications_changed([request.user.pk])
         return Response({'marked_count':updated,'unread_count':inbox(request).filter(read_at__isnull=True).count()})

@@ -1,3 +1,9 @@
+# FIXPRO — Stage 8 candidate
+
+Upgrade using [the Stage 8 guide](docs/STAGE_8.md). Stage 8 adds Django Channels and Redis live chat/inbox/notification refresh, retaining all existing REST workflows and PostgreSQL data. Use the same .env and Compose project/volumes. Earlier sections are historical.
+
+---
+
 # FIXPRO — Stage 7 candidate
 
 Upgrade using [the Stage 7 guide](docs/STAGE_7.md). Keep the same Compose project, .env and database/media volumes. Stage 7 adds persistent customer support conversations, linked bookings, staff inbox and read state. Earlier sections are historical.

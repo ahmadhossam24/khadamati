@@ -1,3 +1,17 @@
+# Stage 8 verification
+
+Executed in the authoring environment with Python 3.12, Django 5.2.19, DRF 3.17.2, real PostgreSQL 16.2, Django Channels 4.3.2, channels-redis 4.3.0, Daphne 4.2.1, Redis 6.2.14 (temporary real broker), and Next.js 16.4.6 / TypeScript 5.9.3.
+
+- 22/22 standalone unit tests passed.
+- 111/111 Django integration tests passed (103 prior + 8 Stage 8). The new cases verify exact-origin and session handshake, anonymous rejection, recipient and support-role isolation, idempotent message sends, multi-tab updates, status/assignment/read-state invalidations, worker notifications and mark-all read updates, transaction rollback, session and role revocation, forbidden client subscribe commands, and durable REST/outbox behavior when publish fails.
+- Django system check: no issues. Migration autodetector: no changes.
+- Next.js typecheck and optimized production build passed.
+- Stage 7 database upgrade verification: applied original Stage 7 migrations in a real PostgreSQL database, seeded booking, conversation, message and read notifications; Stage 8 reported no migrations to apply and verified the records remained.
+- Headless Chromium end-to-end test with actual Next.js development server, Daphne ASGI and separate notification worker using a real Redis broker and PostgreSQL, through the same-origin Next.js proxy. Verified ready and support.changed/notifications.changed frames, one updates socket per active tab, customer receipt of a staff reply, worker delivery and cross-tab mark-read synchronization, history preservation, real Redis shutdown with successful message write and REST fallback, restart/reconnect, catch-up with no duplicate message, and subsequent live delivery. The test used isolated seeded sessions, not a new OTP login test.
+- Docker Desktop is not available in the authoring environment. The user's Docker/Python 3.13/PostgreSQL 17/Redis 7.4 startup and full manual acceptance remain to be verified. WebSocket hints are ephemeral and REST remains authoritative; production infrastructure and OTP delivery are deferred.
+
+---
+
 # Stage 7 verification
 
 Executed in the authoring environment with Python 3.12, Django 5.2.19 / DRF 3.17.2, real temporary PostgreSQL 16.2, Next.js 16.4.6 / TypeScript 5.9.3.

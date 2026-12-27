@@ -67,3 +67,8 @@ AdvertisementRequest is separate from Advertisement (optional protected one-to-o
 ## Stage 7 — Support chat
 
 See [Stage 7 architecture and database decisions](STAGE_7.md). Conversation (one active per customer, optional assigned support agent), Message (ordered per-conversation sequence, idempotency UUID), ConversationBooking (unique explicit link), ReadState (per-user monotonic cursor) and SupportEvent (durable notification outbox) are isolated in apps.support. Existing Django session/CSRF, PostgreSQL, Next.js same-origin proxy and notification worker are reused. Shared support/manager inbox with role and owner checks; closed conversations read-only, text only, five-second visible-page polling until Stage 8.
+
+
+## Stage 8 — Live updates
+
+See [Stage 8 architecture](STAGE_8.md). Next.js same-origin /ws/updates/ proxy → Daphne ASGI + Django Channels → internal Redis channel layer. Persistent records and outbox remain PostgreSQL. Post-commit generic hints are isolated by authenticated user and support permission, with fresh session/role revalidation. REST snapshots and incremental message history recover missed hints, with disconnected polling and connected reconciliation. No database schema changes.

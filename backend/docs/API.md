@@ -94,3 +94,8 @@ Public POST advertisement-requests/ and applications/ (CSRF, JSON or multipart);
 ## Stage 7 support endpoints
 
 See [Stage 7 API table and example](STAGE_7.md#api-base-apiv1support) and the updated OpenAPI schema. All endpoints under /api/v1/support/ require authenticated customer owner or support/manager as appropriate, with CSRF for POSTs. Conversation assignment is responsibility, not access restriction. Message history is sequence-cursor paginated; GET never implicitly changes read state.
+
+
+## Stage 8 WebSocket
+
+See [Stage 8 protocol](STAGE_8.md#websocket-protocol). /ws/updates/ is a same-origin session-authenticated server invalidation stream; exact allowed Origin required. ready, support.changed and notifications.changed are server-owned signals. Only ping is accepted from client; pong acknowledges current session. REST endpoints and CSRF/ownership behavior are unchanged. OpenAPI describes HTTP; consult Stage 8 guide for WS.

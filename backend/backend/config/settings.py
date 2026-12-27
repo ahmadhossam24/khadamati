@@ -16,7 +16,7 @@ CSRF_TRUSTED_ORIGINS = [s for s in os.getenv("DJANGO_CSRF_TRUSTED_ORIGINS", "").
 INSTALLED_APPS = [
     "django.contrib.auth", "django.contrib.contenttypes", "django.contrib.sessions",
     "rest_framework", "apps.accounts.apps.AccountsConfig",
-    "apps.catalog", "apps.bookings", "apps.feedback", "apps.notifications", "apps.opportunities", "apps.support",
+    "apps.catalog", "apps.bookings", "apps.feedback", "apps.notifications", "apps.opportunities", "apps.support", "apps.realtime",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware", "django.contrib.sessions.middleware.SessionMiddleware",
@@ -65,3 +65,23 @@ MEDIA_ROOT = Path(os.environ.get("FIXPRO_MEDIA_ROOT", BASE_DIR / "media"))
 FILE_UPLOAD_MAX_MEMORY_SIZE = 1024 * 1024
 DATA_UPLOAD_MAX_MEMORY_SIZE = 2 * 1024 * 1024
 DATA_UPLOAD_MAX_NUMBER_FILES = 5
+
+# Stage 8: explicit browser origins; do not use wildcard origins for session cookies.
+WEBSOCKET_ALLOWED_ORIGINS = [s.strip() for s in os.getenv(
+    "WEBSOCKET_ALLOWED_ORIGINS", ",".join(CSRF_TRUSTED_ORIGINS) or
+    ("http://localhost:3000,http://127.0.0.1:3000" if DEBUG else "")
+).split(",") if s.strip()]
+if "*" in WEBSOCKET_ALLOWED_ORIGINS or any("*" in origin for origin in WEBSOCKET_ALLOWED_ORIGINS):
+    raise ImproperlyConfigured("WebSocket origins must be explicit.")
+CHANNEL_LAYERS = {
+    "default": {
+        "BACKEND": "channels_redis.core.RedisChannelLayer",
+        "CONFIG": {
+            "hosts": [os.getenv("REDIS_URL", "redis://127.0.0.1:6379/0")],
+            "prefix": "fixpro",
+            "capacity": 100,
+            "expiry": 30,
+            "group_expiry": 86400,
+        },
+    },
+}

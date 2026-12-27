@@ -1,9 +1,9 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "FIXPRO Stage 7 candidate",
-    "version": "0.7.0",
-    "description": "Persistent support chat, booking links, staff inbox and read states. See STAGE_7.md."
+    "title": "FIXPRO Stage 8 candidate",
+    "version": "0.8.0",
+    "description": "HTTP REST contracts unchanged. Live support and notifications via /ws/updates/ (see STAGE_8.md for WebSocket protocol)."
   },
   "servers": [
     {

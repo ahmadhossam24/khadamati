@@ -4,6 +4,7 @@ import {useRouter} from "next/navigation";
 import Shell from "../../components/Shell";
 import {Pager} from "../../components/Reviews";
 import {businessApi,csrfToken,errorMessage,ApiError,notificationChanged} from "../../lib/api";
+import {subscribeLive,liveConnected} from "../../lib/realtime";
 import type {NotificationItem,NotificationPage} from "../../lib/api";
 
 export default function Notifications(){
@@ -11,25 +12,25 @@ export default function Notifications(){
  const [data,setData]=useState<NotificationPage|null>(null),[page,setPage]=useState(1),[unread,setUnread]=useState(false),[revision,setRevision]=useState(0),[error,setError]=useState(""),[authNeeded,setAuthNeeded]=useState(false),[busy,setBusy]=useState(false);
  const sequence=useRef(0);
  useEffect(()=>{
-  let live=true;
+  let live=true,last=0;let unsubscribe:(()=>void)|undefined;
   setData(null);setError("");setAuthNeeded(false);
   async function refresh(){
-   const current=++sequence.current;
+   const current=++sequence.current;last=Date.now();
    try{
     const d=await businessApi<NotificationPage>("notifications/?page="+page+"&unread="+unread);
-    if(live&&current===sequence.current){setData(d);setError("");setAuthNeeded(false)}
+    if(live&&current===sequence.current){setData(d);setError("");setAuthNeeded(false);if(!unsubscribe)unsubscribe=subscribeLive(e=>{if(e==="notifications.changed"||e==="ready"||e==="offline")void refresh()})}
    }catch(e){if(live&&current===sequence.current){
      if(e instanceof ApiError&&e.status===404&&page>1){setPage(p=>Math.max(1,p-1));return;}
-     if(e instanceof ApiError&&[401,403].includes(e.status)){setData(null);setAuthNeeded(true);}
+     if(e instanceof ApiError&&[401,403].includes(e.status)){setData(null);setAuthNeeded(true);unsubscribe?.();unsubscribe=undefined;}
      setError(errorMessage(e));
    }}
   }
   void refresh();
   const onVisible=()=>{if(document.visibilityState==="visible")void refresh()};
-  const timer=window.setInterval(onVisible,10000);
+  const timer=window.setInterval(()=>{if(!liveConnected()||Date.now()-last>=30000)onVisible()},10000);
   window.addEventListener("focus",onVisible);
   document.addEventListener("visibilitychange",onVisible);
-  return()=>{live=false;window.clearInterval(timer);window.removeEventListener("focus",onVisible);document.removeEventListener("visibilitychange",onVisible)};
+  return()=>{live=false;unsubscribe?.();window.clearInterval(timer);window.removeEventListener("focus",onVisible);document.removeEventListener("visibilitychange",onVisible)};
  },[page,unread,revision]);
  async function mark(item:NotificationItem,open=false){
   setBusy(true);setError("");

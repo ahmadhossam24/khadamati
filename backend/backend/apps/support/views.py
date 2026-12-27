@@ -15,6 +15,7 @@ from apps.bookings.views import manager
 from apps.catalog.views import StandardPagination
 from .models import Conversation, ConversationBooking, Message, ReadState, SupportEvent, ACTIVE, STATUS
 from .services import staff, support, owner_role, agents, name
+from apps.realtime.events import support_changed
 
 class Conflict(APIException):
     status_code=409
@@ -43,6 +44,7 @@ def active(conv):
 
 def event(conv,kind,**payload):
     SupportEvent.objects.create(conversation=conv,kind='support.'+kind,payload=payload)
+    support_changed(conv.customer_id)
 
 def touch(conv, fields=()):
     conv.updated_at=timezone.now()
@@ -202,6 +204,7 @@ class Read(Base):
         r,created=ReadState.objects.get_or_create(conversation=conv,user=user,defaults={'side':'staff' if staff(user) else 'customer'})
         if n>r.last_read_sequence:
             r.last_read_sequence=n;r.updated_at=timezone.now();r.save(update_fields=['last_read_sequence','updated_at'])
+            support_changed(conv.customer_id)
         return Response({'read_through':r.last_read_sequence})
 
 class Status(Base):
@@ -235,6 +238,7 @@ class Assignment(Base):
         if target!=conv.assigned_to_id:
             conv.assigned_to_id=target;touch(conv,['assigned_to'])
             if target is not None and target!=user.pk: event(conv,'assigned',agent_id=target)
+            else: support_changed(conv.customer_id)
         return Response(detail(user,pk))
 
 class Agents(Base):
