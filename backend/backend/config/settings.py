@@ -16,7 +16,7 @@ CSRF_TRUSTED_ORIGINS = [s for s in os.getenv("DJANGO_CSRF_TRUSTED_ORIGINS", "").
 INSTALLED_APPS = [
     "django.contrib.auth", "django.contrib.contenttypes", "django.contrib.sessions",
     "rest_framework", "apps.accounts.apps.AccountsConfig",
-    "apps.catalog", "apps.bookings", "apps.feedback", "apps.notifications", "apps.opportunities",
+    "apps.catalog", "apps.bookings", "apps.feedback", "apps.notifications", "apps.opportunities", "apps.support",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware", "django.contrib.sessions.middleware.SessionMiddleware",

@@ -62,3 +62,8 @@ Notification is unique by recipient, source namespace and event UUID; the typed 
 ## Stage 6 — Advertisement and technician application opportunities
 
 AdvertisementRequest is separate from Advertisement (optional protected one-to-one approved request). Advertisement availability is derived from status and date window. The notification worker detects first availability atomically and sends one event to active registered customers, without draft/approval notifications or duplicate republication. TechnicianApplication accepts guest or registered submissions, stores normalized phone, work/training type, published Service FK or other field, field label snapshot, notes, optional private PDF, and review status. OpportunityEvent has one checked target FK and shares Stage 5 retry/idempotent delivery. Manager notices for new submissions; private media guarded by existing role permission. See STAGE_6.md.
+
+
+## Stage 7 — Support chat
+
+See [Stage 7 architecture and database decisions](STAGE_7.md). Conversation (one active per customer, optional assigned support agent), Message (ordered per-conversation sequence, idempotency UUID), ConversationBooking (unique explicit link), ReadState (per-user monotonic cursor) and SupportEvent (durable notification outbox) are isolated in apps.support. Existing Django session/CSRF, PostgreSQL, Next.js same-origin proxy and notification worker are reused. Shared support/manager inbox with role and owner checks; closed conversations read-only, text only, five-second visible-page polling until Stage 8.

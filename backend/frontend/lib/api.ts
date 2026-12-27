@@ -75,3 +75,13 @@ export interface Advertisement {id:number;title:string;description:string;image_
 export interface StaffAdvertisement extends Advertisement {status:string;request_id:number|null;request_reference:string|null;is_available:boolean;first_available_at:string|null;created_at:string;updated_at:string}
 export interface AdRequest {id:number;reference:string;applicant_id:number|null;name:string;phone:string;email:string;business_name:string;description:string;image_url:string|null;status:string;decision_note:string;reviewed_at:string|null;reviewed_by_id:number|null;created_at:string;advertisement_id:number|null}
 export interface TechnicianApplication {id:number;reference:string;applicant_id:number|null;name:string;phone:string;cv_url:string|null;application_type:"work"|"train";service_id:number|null;other_field:string;field_name:string;notes:string;status:string;decision_note:string;reviewed_at:string|null;reviewed_by_id:number|null;created_at:string}
+
+export interface SupportBooking {id:number;reference:string;service_name:string;status:string;status_label:string}
+export interface SupportBookingDetail extends SupportBooking {description:string;preferred_date:string|null;scheduled_at:string|null;created_at:string;customer_name:string;contact_phone:string;address:string}
+export interface SupportConversation {id:number;status:"open"|"pending"|"closed";status_label:string;created_at:string;updated_at:string;closed_at:string|null;last_message_sequence:number;unread_count:number;read_through:number;assigned:boolean;customer_name?:string;customer_phone?:string;assigned_to_id?:number|null;assigned_name?:string|null}
+export interface SupportDetail extends SupportConversation {bookings:SupportBooking[];opposite_read_through:number}
+export interface SupportMessage {id:number;sequence:number;sender_side:"staff"|"customer";is_mine:boolean;text:string;created_at:string;seen:boolean|null}
+export interface SupportMessages {results:SupportMessage[];has_more:boolean}
+export const supportStaff=(p:Profile)=>p.permissions.some(x=>x==="accounts.access_support_portal"||x==="accounts.access_manager_portal");
+export const supportManager=(p:Profile)=>p.permissions.includes("accounts.access_manager_portal");
+export const supportCustomer=(p:Profile)=>!supportStaff(p)&&p.permissions.includes("accounts.access_customer_portal");

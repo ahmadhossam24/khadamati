@@ -5,6 +5,7 @@ from apps.bookings import views as bookings
 from apps.bookings import assignment_views as assignments
 
 urlpatterns = [
+    path("api/v1/support/", include("apps.support.urls")),
     path("api/v1/", include("apps.opportunities.urls")),
     path("api/v1/", include("apps.feedback.urls")),
     path("api/v1/notifications/", include("apps.notifications.urls")),

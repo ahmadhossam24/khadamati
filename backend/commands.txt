@@ -1,4 +1,7 @@
 docker compose up -d --build
 docker compose logs -f backend
-+12025550150
-+12025550151
++12025550150 tech
++12025550151 tech
++12025550125 support
++201001234567 manager
++201214129960 customer

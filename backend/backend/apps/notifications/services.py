@@ -13,13 +13,16 @@ from apps.feedback.models import Complaint, ComplaintEvent
 from apps.feedback.workflow import COMPLAINT_STATES
 from apps.opportunities.models import OpportunityEvent,AdvertisementRequest,TechnicianApplication
 from apps.opportunities.services import active_ads,activate_due
+from apps.support.models import SupportEvent, Conversation
+from apps.support.services import agents, staff as support_staff, owner_role
 from .models import Notification
 
 logger = logging.getLogger(__name__)
 BOOKING_KINDS = ('booking.created','booking.status_changed','booking.technician_assigned','booking.technician_unassigned')
 COMPLAINT_KINDS = ('complaint.created','complaint.replied','complaint.status_changed')
 OPPORTUNITY_KINDS = ('advertisement.requested','advertisement.available','application.submitted')
-SOURCES = {'booking': (BookingEvent, BOOKING_KINDS), 'complaint': (ComplaintEvent, COMPLAINT_KINDS), 'opportunity':(OpportunityEvent,OPPORTUNITY_KINDS)}
+SUPPORT_KINDS = ('support.opened','support.message','support.booking_linked','support.status_changed','support.assigned')
+SOURCES = {'support':(SupportEvent,SUPPORT_KINDS),'booking': (BookingEvent, BOOKING_KINDS), 'complaint': (ComplaintEvent, COMPLAINT_KINDS), 'opportunity':(OpportunityEvent,OPPORTUNITY_KINDS)}
 BOOKING_LABELS = dict(STATUSES)
 COMPLAINT_LABELS = dict(COMPLAINT_STATES)
 
@@ -86,6 +89,18 @@ def project(source, event):
                     Q(groups__permissions__content_type__app_label='accounts',groups__permissions__codename='access_customer_portal')
                 ).order_by().distinct().values_list('pk',flat=True))
             return recipients,'public_advertisement',event.advertisement_id,'New advertisement','A new advertisement is available on FIXPRO.'
+    elif source == 'support':
+        c=event.conversation
+        if kind=='support.assigned':
+            recipients=list(agents().filter(pk=payload['agent_id'],pk__in=[c.assigned_to_id]).values_list('pk',flat=True))
+            return recipients,'staff_support',c.pk,'Support assignment','A conversation was assigned to you.'
+        if kind=='support.status_changed' or (kind=='support.message' and payload['side']=='staff'):
+            recipients=customer_ids(c.customer_id)
+            return recipients,'customer_support',c.pk,'Support update','Support updated your conversation.'
+        assigned=list(agents().filter(pk=c.assigned_to_id).values_list('pk',flat=True))
+        recipients=assigned or list(agents().values_list('pk',flat=True))+manager_ids()
+        title={'support.opened':'New support conversation','support.booking_linked':'Booking linked','support.message':'New customer message'}[kind]
+        return recipients,'staff_support',c.pk,title,'A customer updated a support conversation.'
     raise ValueError('Unsupported event kind')
 
 def deliver(source, event, recipient_ids, target_type, target_id, title, message):
@@ -165,5 +180,9 @@ def target_links(user, rows):
             allowed['customer_complaint']=set(Complaint.objects.filter(pk__in=by_type['customer_complaint'],customer=user).values_list('pk',flat=True))
     if by_type.get('technician_booking') and is_technician(user):
         allowed['technician_booking']=set(TechnicianAssignment.objects.filter(booking_id__in=by_type['technician_booking'],technician=user,unassigned_at__isnull=True).values_list('booking_id',flat=True))
-    return {row.pk: f'/notifications/target/{row.target_type}/{row.target_id}/'
+    if support_staff(user) and by_type.get('staff_support'):
+        allowed['staff_support']=set(Conversation.objects.filter(pk__in=by_type['staff_support']).values_list('pk',flat=True))
+    if owner_role(user) and by_type.get('customer_support'):
+        allowed['customer_support']=set(Conversation.objects.filter(pk__in=by_type['customer_support'],customer=user).values_list('pk',flat=True))
+    return {row.pk: (f'/support/conversations/{row.target_id}/' if row.target_type in ('staff_support','customer_support') else f'/notifications/target/{row.target_type}/{row.target_id}/')
             if row.target_id in allowed.get(row.target_type,set()) else None for row in rows}

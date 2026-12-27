@@ -37,7 +37,7 @@ export default function Notifications(){
    let updated=item;
    if(!item.read_at||open)updated=await businessApi<NotificationItem>("notifications/"+item.id+"/read/","POST",{},(await csrfToken()).csrf_token);
    notificationChanged();
-   if(open&&updated.target_url&&/^\/notifications\/target\/(customer_booking|staff_booking|technician_booking|customer_complaint|staff_complaint|staff_ad_request|staff_application|public_advertisement)\/[1-9]\d*\/$/.test(updated.target_url)){router.push(updated.target_url);return;}
+   if(open&&updated.target_url&&(/^\/notifications\/target\/(customer_booking|staff_booking|technician_booking|customer_complaint|staff_complaint|staff_ad_request|staff_application|public_advertisement)\/[1-9]\d*\/$/.test(updated.target_url)||/^\/support\/conversations\/[1-9]\d*\/$/.test(updated.target_url))){router.push(updated.target_url);return;}
    if(open&&!updated.target_url)setError("This related record is no longer accessible.");
    setRevision(n=>n+1);
   }catch(e){setError(errorMessage(e))}finally{setBusy(false)}

@@ -89,3 +89,8 @@ Authenticated active account only: GET notifications/ (page, page_size, unread=t
 ## Stage 6 — Advertisements and applications
 
 Public POST advertisement-requests/ and applications/ (CSRF, JSON or multipart); GET advertisements/ and active detail/image. Manager-only staff/advertisement-requests/, staff/applications/, and staff/advertisements/ lists/details, decisions, private downloads and campaign changes. See STAGE_6.md for payloads, authorization, filters, status policy and examples. Notification targets now include staff_ad_request, staff_application and public_advertisement.
+
+
+## Stage 7 support endpoints
+
+See [Stage 7 API table and example](STAGE_7.md#api-base-apiv1support) and the updated OpenAPI schema. All endpoints under /api/v1/support/ require authenticated customer owner or support/manager as appropriate, with CSRF for POSTs. Conversation assignment is responsibility, not access restriction. Message history is sequence-cursor paginated; GET never implicitly changes read state.

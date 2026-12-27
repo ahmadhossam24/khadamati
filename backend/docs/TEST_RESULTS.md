@@ -1,3 +1,17 @@
+# Stage 7 verification
+
+Executed in the authoring environment with Python 3.12, Django 5.2.19 / DRF 3.17.2, real temporary PostgreSQL 16.2, Next.js 16.4.6 / TypeScript 5.9.3.
+
+- 22/22 standalone tests passed (unchanged).
+- 103/103 Django integration tests passed (96 previous + 7 Stage 7). Covers one-active-conversation DB constraint, concurrent starts/sends, ordered sequence, duplicate message retry, validation, owner/role/CSRF boundaries, explicitly linked booking access, shared inbox filters and agent claims/reassignments, pending/open/closed lifecycle, per-user monotonic read state and read receipts, pagination, transactional notification delivery and authorization-checked links.
+- Django system check: no issues. Migration autodetector: no changes.
+- Next.js TypeScript check and production build succeeded, including /support, /support/start/[bookingId] and /support/conversations/[id].
+- Real Stage 6 database migration check: original Stage 6 migrations applied, existing booking and read notification seeded, Stage 7 migrations applied and records/read state preserved.
+- Local headless Chromium browser smoke passed through the Next.js same-origin proxy and actual Django/PostgreSQL backend: customer booking link and message; support inbox/claim/linked booking detail/reply/pending; polling without reload; customer message returns pending to open; manager closure; history persists after reload; technician conversation access denied. Test sessions were seeded into the isolated database; this was not a new OTP end-to-end test.
+- Docker Desktop startup (Python 3.13 / PostgreSQL 17) and the complete manual acceptance checklist on the user's installation remain pending. No WebSockets, production SMS, chat files or production deployment implemented.
+
+---
+
 # Stage 6 verification
 
 Executed in the authoring environment with Python 3.12, pinned Django 5.2.19 / DRF 3.17.2, real temporary PostgreSQL 16.2, and Next.js 16.4.6 / TypeScript 5.9.3.

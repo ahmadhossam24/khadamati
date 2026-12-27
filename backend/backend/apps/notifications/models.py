@@ -3,6 +3,7 @@ from django.db import models
 from django.utils import timezone
 
 TARGETS = [
+    ('customer_support','Customer support'), ('staff_support','Staff support'),
     ('customer_booking','Customer booking'), ('staff_booking','Manager booking'),
     ('technician_booking','Technician booking'), ('customer_complaint','Customer complaint'),
     ('staff_complaint','Manager complaint'),

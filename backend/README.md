@@ -1,3 +1,9 @@
+# FIXPRO — Stage 7 candidate
+
+Upgrade using [the Stage 7 guide](docs/STAGE_7.md). Keep the same Compose project, .env and database/media volumes. Stage 7 adds persistent customer support conversations, linked bookings, staff inbox and read state. Earlier sections are historical.
+
+---
+
 # FIXPRO — Stage 6 candidate
 
 Upgrade using [the Stage 6 guide](docs/STAGE_6.md). Keep the same Compose project, .env and database/media volumes. Stage 6 adds advertisement requests, scheduled campaigns, customer notifications and public technician applications. Earlier stage sections below are historical.
