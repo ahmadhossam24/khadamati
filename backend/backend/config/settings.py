@@ -77,7 +77,13 @@ CHANNEL_LAYERS = {
     "default": {
         "BACKEND": "channels_redis.core.RedisChannelLayer",
         "CONFIG": {
-            "hosts": [os.getenv("REDIS_URL", "redis://127.0.0.1:6379/0")],
+            # Channels uses a 5s blocking Redis read. Redis-py 8 defaults to
+            # a 5s socket read timeout, which races normal idle reads.
+            "hosts": [{
+                "address": os.getenv("REDIS_URL", "redis://127.0.0.1:6379/0"),
+                "socket_timeout": 15,
+                "socket_connect_timeout": 5,
+            }],
             "prefix": "fixpro",
             "capacity": 100,
             "expiry": 30,
